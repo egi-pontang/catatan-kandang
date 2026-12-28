@@ -117,6 +117,14 @@ ul.ul,ol.ol,ol.note{padding-left:20px;margin:6px 0}
 code,textarea.code{font-family:ui-monospace,monospace}
 @media (max-width:360px){.cgrid{grid-template-columns:1fr}}
 .mid{color:var(--warnink);font-weight:700}
+.cbody{display:flex;flex-direction:column;gap:3px;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;width:100%}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.qb{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 4px;font:inherit;font-size:14px;min-height:44px}
+.qb.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.qb.warn{border-color:var(--yellow)}
+.qb.bad{color:var(--bad);border-color:var(--bad)}
+.menuitem.on{border-color:var(--green);background:var(--soft)}
+.kv{font-size:22px;font-weight:700;color:var(--green);line-height:1.1}
 .mix td.l,.mix th.l{text-align:left}
 details.sec>summary.plain{font-weight:600}
 </style>
@@ -245,7 +253,7 @@ var DR_START=[10,10,11,12,13,14,15,16,17,19,20,22,24,25,25,27,27,29,32,35,35,37,
 var DR_ELBA=[45.72,48.52,51.32,54.12,56.92,59.72,62.52,65.32,68.12,70,70,70,70,70,70,70];
 var DR_KUNT=[51.43,56.14,60.86,65.57,70.28,75,79.71,84.42,89.14,93.85,98.56,103.28,107.99,112.7,120,120];
 var PHASES=["Starter","Grower","Developer","Pre-layer","Layer 1","Layer 2","Layer 3"];
-var MIX_KEYS=["gf","konsen","jagung","dedak","kerang","sbm","mcp","menir","nasi","minyak","garam","premix"];
+var MIX_KEYS=["gf","konsen","jagung","dedak","kerang","sbm","mcp","menir","nasi","minyak","garam","premix","p31","parl1","parg","mineral","burasT","burasR"];
 /* Acuan zat per fase: pk=protein min (%), ca=[min,maks] (%), me=[min,maks] kkal/kg, lk=lemak min (%), sk=serat maks (%), p=fosfor total min (%) */
 var NUTR={
  "Starter":{pk:20.5,ca:[1.05,1.10],me:[2950,2975],lk:2.5,sk:5,p:.65},
@@ -259,7 +267,7 @@ var NUTR={
    Konsentrat 144 dari label karung (protein min 36, lemak min 2, serat maks 8, Ca 11-16, P 1,2-1,8). EM konsentrat dan semua harga adalah perkiraan, ganti dengan data Anda. */
 var ING0={
  gf:{n:"GF 511",pk:20.5,lk:4,sk:5,ca:.65,p:.75,me:3000,h:8000},
- konsen:{n:"Konsentrat 144",pk:36,lk:2,sk:8,ca:13.5,p:1.5,me:2300,h:11000},
+ konsen:{n:"Konsentrat CP 124P",pk:31,lk:3,sk:8,ca:10.5,p:1.1,me:2400,h:11000},
  jagung:{n:"Jagung giling",pk:8.5,lk:3.8,sk:2.2,ca:.02,p:.28,me:3300,h:7500},
  dedak:{n:"Dedak",pk:12,lk:9,sk:11,ca:.10,p:1.2,me:1900,h:3500},
  kerang:{n:"Kerang halus",pk:0,lk:0,sk:0,ca:37,p:.1,me:0,h:2000},
@@ -267,21 +275,37 @@ var ING0={
  mcp:{n:"MCP (sumber fosfor)",pk:0,lk:0,sk:0,ca:17,p:21,me:0,h:19000},
  menir:{n:"Tepung / menir batu",pk:0,lk:0,sk:0,ca:36,p:0,me:0,h:350},
  nasi:{n:"Nasi karak (perkiraan)",pk:8,lk:1,sk:1,ca:.02,p:.2,me:3100,h:3000},
- minyak:{n:"Minyak sawit",pk:0,lk:100,sk:0,ca:0,p:0,me:8000,h:15000},
+ minyak:{n:"Minyak sawit / goreng baru",pk:0,lk:100,sk:0,ca:0,p:0,me:8000,h:15000},
  garam:{n:"Garam",pk:0,lk:0,sk:0,ca:0,p:0,me:0,h:4500},
- premix:{n:"Premiks layer",pk:0,lk:0,sk:0,ca:0,p:0,me:0,h:85000}};
+ premix:{n:"Premiks (Top Mix)",pk:0,lk:0,sk:0,ca:0,p:0,me:0,h:85000},
+ p31:{n:"P3-1 Wonokoyo (layer komplit)",pk:18,lk:4,sk:7,ca:3.7,p:.7,me:2750,h:8000},
+ parl1:{n:"PAR L1 Japfa (layer komplit)",pk:17,lk:3,sk:6,ca:3.75,p:.6,me:2700,h:8000},
+ parg:{n:"PAR G Japfa (perkiraan, cek label)",pk:15.5,lk:3,sk:7,ca:1,p:.6,me:2700,h:7800},
+ mineral:{n:"Mineral Feed A (perkiraan)",pk:0,lk:0,sk:0,ca:25,p:5,me:0,h:17500},
+ burasT:{n:"Buras Wonokoyo (Ca 2,5-4%)",pk:15,lk:3,sk:9,ca:2.8,p:.5,me:2600,h:7000},
+ burasR:{n:"Buras Wonokoyo (Ca 0,9-1,2%)",pk:14,lk:4,sk:8,ca:1.05,p:.7,me:2600,h:7000}};
 var MIX_NAMES=MIX_KEYS.map(function(k){return ING0[k].n});
 /* Racikan hemat (persen). Starter sampai Pre-layer: pur GF 511 + jagung + dedak + kerang (konsentrat 144 TIDAK dipakai karena Ca 11-16% terlalu tinggi untuk ayam muda). Layer: konsentrat 144 + jagung + dedak. */
 var RACIK0={"Starter":{gf:99,kerang:1},"Grower":{gf:78,jagung:8,dedak:13,kerang:1},"Developer":{gf:55,jagung:17,dedak:26,kerang:2},"Pre-layer":{gf:60,jagung:16,dedak:19,kerang:5},
- "Layer 1":{konsen:25,jagung:55,dedak:20},"Layer 2":{konsen:20,jagung:58,dedak:20,kerang:2},"Layer 3":{konsen:18,jagung:58,dedak:21,kerang:3}};
+ "Layer 1":{konsen:33,jagung:52,dedak:15},"Layer 2":{konsen:28,jagung:55,dedak:15,kerang:2},"Layer 3":{konsen:26,jagung:56,dedak:15,kerang:3}};
 var RACIK_OLD={"Starter":{gf:100},"Grower":{gf:85,jagung:8,dedak:7},"Developer":{gf:60,jagung:14,dedak:26},"Pre-layer":{gf:66,jagung:18,dedak:11,kerang:5},"Layer 1":{gf:66,jagung:20,dedak:6,kerang:8},"Layer 2":{gf:57,jagung:26,dedak:8,kerang:9},"Layer 3":{gf:53,jagung:30,dedak:8,kerang:9}};
-var PRESET={img2:{p:{konsen:25,jagung:50,dedak:25}},img1:{p:{jagung:46.9,dedak:10,sbm:26.32,minyak:4.13,mcp:1.86,menir:9.52,garam:.45,premix:.87}}};
-var CAPS={gf:100,konsen:30,jagung:85,dedak:30,kerang:12,sbm:35,mcp:3,menir:12,nasi:20,minyak:5};
+var PRESET={bt:{p:{burasT:90,konsen:10}},br:{p:{burasR:83,konsen:14,kerang:3}},cp:{p:{konsen:35,jagung:50,dedak:15}},p31:{p:{p31:100}},parl1:{p:{parl1:100}},parg:{p:{parg:100}},img2:{p:{konsen:25,jagung:50,dedak:25}},img1:{p:{jagung:46.9,dedak:10,sbm:26.32,minyak:4.13,mcp:1.86,menir:9.52,garam:.45,premix:.87}}};
+var CAPS={burasT:100,burasR:100,p31:100,parl1:100,parg:100,mineral:1,gf:100,konsen:30,jagung:85,dedak:30,kerang:12,sbm:35,mcp:3,menir:12,nasi:20,minyak:5};
 /* Obat pasaran (dari foto kemasan). Dosis TIDAK dihitung aplikasi: ikuti label atau dokter hewan. henti = masa henti awal (hari), konservatif, sesuaikan label */
 var PRODUK=[
- {id:"neobro",n:"Neobro",jenis:"Vitamin",kind:"vit",kem:"250 g",cara:"air minum",henti:0,ket:"Label menyebut untuk broiler (mempercepat tumbuh, menekan kematian, efisiensi ransum); tidak ada petunjuk untuk petelur. Ikuti dosis di kemasan atau tanya dokter hewan."},
- {id:"levamid",n:"Levamid",jenis:"Obat cacing",kind:"cac",kem:"100 g",cara:"air minum",henti:7,ket:"Label: membasmi cacing pita, harus dengan resep dokter hewan. Beri saat ayam sehat, ikuti dosis di kemasan, ulang sesuai saran dokter hewan."},
- {id:"doxyvet",n:"Doxyvet",jenis:"Antibiotik / obat",kind:"obat",kem:"sachet 5 g (5 buah)",cara:"air minum",henti:7,ket:"Label: gangguan pernapasan (CRD), harus dengan resep dokter hewan. Hanya untuk ayam sakit, bukan pencegahan rutin. Habiskan sesuai anjuran."}];
+ {id:"neobro",n:"Neobro",jenis:"Vitamin",kind:"vit",kem:"250 g",isi:250,cara:"air minum",henti:0,ket:"Label menyebut untuk broiler (mempercepat tumbuh, menekan kematian, efisiensi ransum); tidak ada petunjuk untuk petelur. Ikuti dosis di kemasan atau tanya dokter hewan."},
+ {id:"levamid",n:"Levamid",jenis:"Obat cacing",kind:"cac",kem:"100 g",isi:100,cara:"air minum",henti:7,ket:"Label: membasmi cacing pita, harus dengan resep dokter hewan. Beri saat ayam sehat, ikuti dosis di kemasan, ulang sesuai saran dokter hewan."},
+ {id:"doxyvet",n:"Doxyvet",jenis:"Antibiotik / obat",kind:"obat",kem:"sachet 5 g (5 buah)",isi:5,cara:"air minum",henti:7,ket:"Label: gangguan pernapasan (CRD), harus dengan resep dokter hewan. Hanya untuk ayam sakit, bukan pencegahan rutin. Habiskan sesuai anjuran."}];
+var MILIK=PRODUK.slice();
+[["Vitamin","vit","air minum",0,"Vita Stress|Vita Chicks|Fortevit|Vita Strong|Egg Stimulant|Vitesel-C|Injekvit B Plex"],
+ ["Elektrolit","elek","air minum",0,"Vita Stress (elektrolit)|Kumavit"],
+ ["Probiotik","prob","air minum / pakan",0,"EM4 Peternakan"],
+ ["Jamu","jamu","air minum",0,"Fithera|Imustim|Respitoran|Gingertol|Jamu buatan sendiri"],
+ ["Obat cacing","cac","ikuti label",7,"Vermixon|Vermizyn|Triworm|Nemasol-K|Cacing Exitor"],
+ ["Antibiotik / obat","obat","ikuti label",7,"Trimezyn|Therapy|Neo Meditril|Amoxitin|Ampicol"],
+ ["Vaksin","vaks","ikuti label",0,"Medivac ND-IB|Medivac ND La Sota|Medivac ND G7-IB emulsion|Medivac AI|Medivac Gumboro A|Medivac Gumboro B|Medivac Pox|Medivac Coryza T|Medivac ILT|Medivac ND-EDS-IB emulsion"],
+ ["Desinfeksi kandang","","semprot",0,"Antisep|Neo Antisep|Medisep|Formades"]].forEach(function(g,i){
+  g[4].split("|").forEach(function(n,j){PRODUK.push({id:"x"+i+"_"+j,n:n,jenis:g[0],kind:g[1],cara:g[2],henti:g[3],kem:"",isi:"",ket:"Cek label: pastikan boleh untuk ayam petelur, ikuti dosis dan masa henti."})})});
 /* Contoh rolling antibiotik Medion (foto tabel). Kolom I-V = golongan. Acuan saja, pilihan obat lewat dokter hewan. */
 var ROLLING=[
  {n:"Fowl pullorum",g:[["Kanamin","Gentamin"],["Coliquin","Doctril","Meditril-K","Neo Meditril","Neo Meditril-I","Proxan-S"],["Ampicol","Amoxitin"],["Koleridin","Therapy","Vita Tetra Chlor","Medoxy-L","Medoxy LA"],["Trimezyn","Collimezyn","Respiratrek","Sulfamix"]]},
@@ -301,6 +325,13 @@ var VAX=[{id:"nd1",n:"ND-IB (tetes)",a:0,b:7,g:"inti",ket:"Minggu 1"},{id:"gA",n
   {id:"pox",n:"Cacar unggas (tusuk sayap) dan Coryza inaktif",a:46,b:56,g:"opsi",ket:"sekitar 7 mgg, bila daerah endemik"},{id:"cac1",n:"Obat cacing pertama",a:56,b:70,g:"opsi",ket:"8-10 mgg, bila ada indikasi"},
   {id:"bst",n:"Booster ND-IB / ND killed",a:77,b:84,g:"opsi",ket:"sekitar 11-12 mgg"},{id:"eds",n:"Coryza booster dan ND-IB-EDS killed (suntik)",a:98,b:112,g:"opsi",ket:"sekitar 14-16 mgg"},
   {id:"cac2",n:"Obat cacing kedua dan cek kutu",a:112,b:119,g:"opsi",ket:"sekitar 16-17 mgg"},{id:"ndl",n:"ND live (air minum atau semprot)",a:126,b:140,g:"opsi",ket:"sekitar 18-20 mgg"}];
+VAX.forEach(function(v){if(v.id.indexOf("cac")!==0)v.g="lama"});
+(function(){
+  function add(id,n,a,w,ket){VAX.push({id:id,n:n,a:a,b:a+w,g:"inti",ket:ket})}
+  [[7,"ND-IB + IB var live","spray / tetes"],[7,"ND-G7-IB-AI killed","subkutan"],[10,"Gumboro A","cekok"],[20,"Gumboro B","cekok"],[25,"POX (cacar)","cara ikuti label"],[30,"ND-G7-IB-AI killed","suntik dada"],[30,"ND-IB","cekok"],[37,"Coryza","suntik dada"],[52,"ND-IB live","air minum"]].forEach(function(x,i){add("p"+i,x[1],x[0],3,"Hari "+x[0]+", "+x[2])});
+  [[8,"ILT","cekok"],[9,"ND+IB live","air minum"],[11,"Coryza 2","suntik paha"],[13,"Triple ND+IB+EDS","suntik dada/paha"],[14,"ND+IB live","tetes mata"],[16,"ND-G7-IB-AI killed","suntik dada/paha"],[17,"Coryza 3","cara ikuti label"],[19,"ND+IB var killed","suntik dada/paha"],[23,"ND+IB","tetes / air minum"],[23,"AI killed H5 dan H9","suntik dada/paha"]].forEach(function(x,i){add("w"+i,x[1],x[0]*7,6,"Minggu "+x[0]+", "+x[2])});
+  for(var w=29;w<=113;w+=6){var k=(w-41)%18===0&&w>=41;add("L"+w,k?"ND+IB, AI killed":"ND+IB live",w*7,6,"Minggu "+w+", "+(k?"suntik dada/paha":"air minum"))}
+})();
 var JENIS=["Vaksin","Vitamin","Elektrolit","Probiotik","Jamu","Obat cacing","Antibiotik / obat","Desinfeksi kandang","Lainnya"];
 var BERI=[["vit","Vitamin"],["elek","Elektrolit"],["prob","Probiotik"],["jamu","Jamu"],["cac","Obat cacing"],["vaks","Vaksin"],["obat","Obat lain"]];
 var BERI_JENIS={vit:["Vitamin"],elek:["Elektrolit"],prob:["Probiotik"],jamu:["Jamu"],cac:["Obat cacing"],vaks:["Vaksin"],obat:["Antibiotik / obat"]};
@@ -334,10 +365,10 @@ function defaultCohorts(){return[
   {key:"KA",name:"Kuntara 4 (A)",n:7,birth:"2026-09-12",strain:"kuntara",feedSrc:"driya",factor:.85,w12:1250,tujuan:"Induk telur fertil",hargaDoc:0,adj:.9,_t:0},
   {key:"KB",name:"Kuntara 4 (B)",n:4,birth:"2026-09-24",strain:"kuntara",feedSrc:"driya",factor:.85,w12:1250,tujuan:"Induk telur fertil",hargaDoc:0,adj:.9,_t:0},
   {key:"ELB",name:"Elba",n:6,birth:"2026-09-04",strain:"elba",feedSrc:"driya",factor:.65,w12:1050,tujuan:"Induk telur fertil",hargaDoc:0,adj:.9,_t:0}]}
-function defaultState(){return{v:4,mig:0,racik:{},cohorts:defaultCohorts(),daily:{},eggw:{},weigh:[],health:[],birds:[],hatch:[],vax:{},tasks:{},cost:{},
+function defaultState(){return{v:5,mig:0,racik:{},buys:[],keu:{gajian:30,budget:0,bPakan:0,share:70,fcr:0,_t:0},cohorts:defaultCohorts(),daily:{},eggw:{},weigh:[],health:[],birds:[],hatch:[],vax:{},tasks:{},cost:{},
   stock:{date:todayISO(),_t:0},ing:clone(ING0),proj:{hdp:88,berat:60,harga:1800,gPakan:115,retak:3,mort:0.8,lain:2500,hargaAyam:90000,nilaiAfkir:45000,_t:0},tomb:{},rev:0}}
 var state=defaultState();
-var ui={cohort:"ISA",tab:"home",sub:"",date:todayISO(),open:{pakan:true,ayam:true},rekapSub:"mgg",moreSub:"",month:todayISO().slice(0,7),vcohort:"ISA"};
+var ui={cohort:"ISA",tab:"home",sub:"",date:todayISO(),open:{pakan:true,ayam:true},rekapSub:"dash",moreSub:"",month:todayISO().slice(0,7),vcohort:"ISA"};
 var draft={w:{},h:null,hatch:null,rc:null,sub:{a:"jagung",b:"nasi",step:10}};
 function cohortBy(k){for(var i=0;i<state.cohorts.length;i++)if(state.cohorts[i].key===k)return state.cohorts[i];return state.cohorts[0]}
 function activeCohorts(){return state.cohorts.filter(function(c){return c.aktif!==false})}
@@ -358,13 +389,21 @@ function gBase(c,date){
   var g=gIsa(d/7);if(c.feedSrc==="faktor")g*=(c.factor||1);return g;
 }
 function phaseOf(a){if(a<6)return"Starter";if(a<11)return"Grower";if(a<17)return"Developer";if(a<19)return"Pre-layer";if(a<55)return"Layer 1";if(a<65)return"Layer 2";return"Layer 3"}
-function phaseAt(c,date){return phaseOf(ageW(c,date))}
+function phaseAt(c,date){if(c.stunt&&ageW(c,date)<22)return"Grower";return phaseOf(ageW(c,date))}
 function dkey(c,d){return c+"|"+d}
 function getRec(c,d){return state.daily[dkey(c,d)]||{}}
 function setField(c,d,f,v){var k=dkey(c,d),r=state.daily[k]||(state.daily[k]={});r[f]=v;r._t=Date.now();queueSave()}
-function lastHidup(c,date){var best=null,bd="";for(var k in state.daily){var p=k.split("|");if(p[0]!==c)continue;var r=state.daily[k];
-  if(p[1]<date&&hasValue(r.hidup)&&p[1]>bd){bd=p[1];best=num(r.hidup)}}return best===null?cohortBy(c).n:best}
-function effHidup(c,date){var r=getRec(c,date),h=num(r.hidup);if(h!==null)return h;var base=lastHidup(c,date),m=num(r.mati)||0;return Math.max(0,base-m)}
+/* Jumlah ayam hidup: nilai "Hidup" yang diisi (bila ada), kalau tidak = jumlah awal / hidup terakhir dikurangi SEMUA ayam mati sejak itu */
+function lastHidup(c,date){return effHidup(c,addDays(date,-1))}
+function effHidup(c,date){
+  var co=cohortBy(c);if(co.mulai&&date<co.mulai)return 0;
+  /* "Hidup" yang diisi manual = jumlah di AWAL hari itu. Ayam mati selalu mengurangi jumlah mulai hari ia dicatat. */
+  var bd="",base=cohortBy(c).n,k,p,x;
+  for(k in state.daily){p=k.split("|");if(p[0]!==c||p[1]>date)continue;x=state.daily[k];if(hasValue(x.hidup)&&p[1]>=bd){bd=p[1];base=num(x.hidup)}}
+  var m=0;for(k in state.daily){p=k.split("|");if(p[0]!==c||p[1]>date)continue;if(bd&&p[1]<bd)continue;m+=num(state.daily[k].mati)||0}
+  return Math.max(0,base-m);
+}
+function matiTot(ck){var m=0;for(var k in state.daily){if(k.split("|")[0]===ck)m+=num(state.daily[k].mati)||0}return m}
 function targetG(c,date){return effHidup(c.key,date)*gPerBird(c,date)}
 function consumed(r){var a=num(r.pagi),b=num(r.sore);if(a===null&&b===null)return null;return(a||0)+(b||0)-(num(r.sisa)||0)-(num(r.sisap)||0)}
 function mixAt(c,date){return recipe(phaseAt(c,date))}
@@ -457,11 +496,11 @@ function suggestAdj(c,n){
   if(b<=0)return null;var need=Math.min(1.1,Math.max(.5,a/b*1.05));return{adj:Math.round(need*100)/100,days:ds.length,ratio:a/b}}
 function prodName(id){var p=PRODUK.filter(function(x){return x.id===id})[0];return p?p.n:""}
 function prodSelect(r){return'<label class="f" for="f_prod">Obat / vitamin pasaran yang diberikan</label><select id="f_prod" data-f="prod"><option value="">-</option>'+PRODUK.map(function(p){return'<option value="'+p.id+'"'+(r.prod===p.id?" selected":"")+'>'+esc(p.n)+' ('+esc(p.jenis)+')</option>'}).join("")+'</select><div class="note" style="margin-top:4px">Dosis ikuti label atau dokter hewan. Catat lengkap di menu Sehat.</div>'}
-function addProdKind(id){var p=PRODUK.filter(function(x){return x.id===id})[0];if(!p)return;var r=getRec(ui.cohort,ui.date),ar=(r.beri||[]).slice();if(ar.indexOf(p.kind)<0){ar.push(p.kind);setField(ui.cohort,ui.date,"beri",ar);render("force")}}
-function prodHSelect(d){return'<div><label class="f" for="hpp">Produk pasaran</label><select id="hpp" data-hp="1"><option value="">- pilih -</option>'+PRODUK.map(function(p){return'<option value="'+p.id+'"'+(d.pid===p.id?" selected":"")+'>'+esc(p.n)+'</option>'}).join("")+'</select></div>'}
+function addProdKind(id){var p=PRODUK.filter(function(x){return x.id===id})[0];if(!p)return;var r=getRec(ui.cohort,ui.date),ar=(r.beri||[]).slice();if(p.kind&&ar.indexOf(p.kind)<0){ar.push(p.kind);setField(ui.cohort,ui.date,"beri",ar);render("force")}}
+function prodHSelect(d){return'<div><label class="f" for="hpp">Produk pasaran</label><select id="hpp" data-hp="1"><option value="">- pilih -</option>'+PRODUK.filter(function(p){return p.jenis===d.jenis}).map(function(p){return'<option value="'+p.id+'"'+(d.pid===p.id?" selected":"")+'>'+esc(p.n)+'</option>'}).join("")+'</select></div>'}
 function useProd(id){var d=draft.h||(draft.h={date:todayISO(),c:"ALL",jenis:"Vitamin",produk:"",batch:"",dosis:"",cara:"",henti:"0",catatan:""});d.pid=id;var p=PRODUK.filter(function(x){return x.id===id})[0];if(p){d.jenis=p.jenis;d.produk=p.n;d.cara=p.cara;d.henti=String(p.henti)}render("force")}
 function obatCard(){
-  var h='<div class="card"><h3>Obat pasaran yang dimiliki</h3><div class="list">'+PRODUK.map(function(p){return'<div class="row"><div class="grow"><b>'+esc(p.n)+' <span class="pill">'+esc(p.jenis)+'</span></b><span class="note">'+esc(p.kem)+'. '+esc(p.ket)+'</span></div></div>'}).join("")+'</div><p class="note">Aplikasi tidak menghitung dosis obat: ikuti label kemasan atau resep dokter hewan. Pilih produk di Log kesehatan agar masa henti terpantau. Antibiotik jangan dipakai untuk pencegahan, dan jangan dijual telur atau dagingnya selama masa henti.</p></div>';
+  var h='<div class="card"><h3>Obat pasaran yang dimiliki</h3><div class="list">'+MILIK.map(function(p){return'<div class="row"><div class="grow"><b>'+esc(p.n)+' <span class="pill">'+esc(p.jenis)+'</span></b><span class="note">'+esc(p.kem)+'. '+esc(p.ket)+'</span></div></div>'}).join("")+'</div><p class="note">Aplikasi tidak menghitung dosis obat: ikuti label kemasan atau resep dokter hewan. Pilih produk di Log kesehatan agar masa henti terpantau. Antibiotik jangan dipakai untuk pencegahan, dan jangan dijual telur atau dagingnya selama masa henti.</p></div>';
   h+='<details class="sec"><summary class="plain">Rolling antibiotik (contoh tabel Medion)</summary><div class="body"><p class="note">Rolling = bergantian golongan antibiotik (I sampai V) antar kasus atau periode untuk menekan resistensi. Ini acuan dari tabel Anda; pilihan obat dan dosis lewat dokter hewan. Doxyvet tidak tertulis di tabel, cek bahan aktif di kemasannya.</p>'+
    ROLLING.map(function(d){return'<h3 style="margin-top:12px">'+esc(d.n)+'</h3><table class="mix"><tr><th class="l">Gol.</th><th class="l">Contoh produk</th></tr>'+d.g.map(function(g,i){return'<tr><td class="l">'+["I","II","III","IV","V"][i]+'</td><td class="l">'+esc(g.join(", "))+'</td></tr>'}).join("")+'</table>'}).join("")+'</div></details>';
   return h;
@@ -553,15 +592,18 @@ function mergeState(o){
   if(!o)return;var a=state;a.tomb=a.tomb||{};
   for(var id in(o.tomb||{}))a.tomb[id]=Math.max(a.tomb[id]||0,o.tomb[id]);
   ["daily","eggw","vax","tasks","cost","ing","racik"].forEach(function(k){a[k]=mergeMap(a[k],o[k])});
-  ["weigh","health","birds","hatch"].forEach(function(k){a[k]=mergeArr(a[k],o[k],a.tomb)});
+  ["weigh","health","birds","hatch","buys"].forEach(function(k){a[k]=mergeArr(a[k],o[k],a.tomb)});
   var m={},order=a.cohorts.map(function(c){m[c.key]=c;return c.key});
   (o.cohorts||[]).forEach(function(c){if(!m[c.key]){m[c.key]=c;order.push(c.key)}else if((c._t||0)>(m[c.key]._t||0))m[c.key]=c});
   a.cohorts=order.map(function(k){return m[k]});
-  ["stock","proj"].forEach(function(k){if(o[k]&&(o[k]._t||0)>((a[k]||{})._t||0))a[k]=o[k]});
+  ["stock","proj","keu"].forEach(function(k){if(o[k]&&(o[k]._t||0)>((a[k]||{})._t||0))a[k]=o[k]});
   ["ing"].forEach(function(k){for(var x in ING0){if(!a[k][x])a[k][x]=clone(ING0[x]);else for(var f in ING0[x])if(a[k][x][f]===undefined)a[k][x][f]=ING0[x][f]}});
   a.mig=Math.max(a.mig||0,o.mig||0);
 }
 function migrate(){
+  var k=state.ing.konsen;
+  if(k&&k.n==="Konsentrat 144"){var h=k.h;state.ing.konsen=clone(ING0.konsen);state.ing.konsen.h=h;state.ing.konsen._t=Date.now();
+    ["Layer 1","Layer 2","Layer 3"].forEach(function(ph){if(state.racik[ph])state.racik[ph]={_t:Date.now(),p:clone(RACIK0[ph])}});queueSave()}
   if((state.mig||0)>=4)return;
   state.cohorts.forEach(function(c){if(c.key==="ISA")c.n=49;if(c.key==="KB")c.n=4;if(c.adj===undefined)c.adj=.9;c._t=Date.now()});
   state.mig=4;queueSave();
@@ -604,9 +646,9 @@ function buildTables(){
   var T={},t=todayISO();
   T.Kelompok={h:["Kode","Nama","Jumlah awal","Hidup sekarang","Tgl menetas","Umur (minggu)","Fase","Tujuan","Sumber pakan","Target g/ekor hari ini","Target total hari ini (g)","Bobot terakhir (g)","Tgl timbang","Koreksi takaran"],r:[]};
   state.cohorts.forEach(function(c){var lw=lastWeigh(c.key);T.Kelompok.r.push([c.key,c.name,c.n,curHidup(c),c.birth,r1(ageW(c,t)),phaseAt(c,t),c.tujuan||"",c.feedSrc,r1(gPerBird(c,t)),Math.round(targetG(c,t)),lw?Math.round(lw.avg):"",lw?lw.date:"",adjOf(c)])});
-  T.Harian={h:["Kelompok","Tanggal","Umur (minggu)","Hidup","Mati","Sakit","Kondisi","Pakan pagi (g)","Pakan sore (g)","Sisa pagi (g)","Sisa sore (g)","Konsumsi (g)","Konsumsi g/ekor","Tambahan (g)","Air (L)","Ganti air pagi","Ganti air sore","Diberikan","Produk","Litter","Cuci","Desinfeksi","Telur","Retak/kecil","Hen-day (%)","Catatan","Foto"],r:[]};
+  T.Harian={h:["Kelompok","Tanggal","Umur (minggu)","Hidup","Mati","Sakit","Kondisi","Pakan pagi (g)","Pakan sore (g)","Sisa pagi (g)","Sisa sore (g)","Konsumsi (g)","Konsumsi g/ekor","Tambahan (g)","Air (L)","Ganti air pagi","Ganti air sore","Diberikan","Produk","Litter","Cuci","Desinfeksi","Telur","Retak/kecil","Hen-day (%)","Catatan","Foto","Penyebab sakit"],r:[]};
   Object.keys(state.daily).sort().forEach(function(k){var p=k.split("|"),r=state.daily[k],c=cohortBy(p[0]),hid=effHidup(p[0],p[1]),cons=consumed(r),tl=num(r.telur);
-    T.Harian.r.push([c.name,p[1],r1(ageW(c,p[1])),hid,r.mati,r.sakit,r.kond,r.pagi,r.sore,r.sisap,r.sisa,cons===null?"":cons,cons===null||!hid?"":r1(cons/hid),r.tamb,r.air,r.gp?"V":"",r.gs?"V":"",(r.beri||[]).join(", "),prodName(r.prod),r.litter?"V":"",r.cuci?"V":"",r.desinf?"V":"",r.telur,r.retak,tl===null||!hid?"":r1(tl/hid*100),r.cat,(r.foto||[]).map(function(f){return f.url}).join(" ")].map(cell))});
+    T.Harian.r.push([c.name,p[1],r1(ageW(c,p[1])),hid,r.mati,r.sakit,r.kond,r.pagi,r.sore,r.sisap,r.sisa,cons===null?"":cons,cons===null||!hid?"":r1(cons/hid),r.tamb,r.air,r.gp?"V":"",r.gs?"V":"",(r.beri||[]).join(", "),prodName(r.prod),r.litter?"V":"",r.cuci?"V":"",r.desinf?"V":"",r.telur,r.retak,tl===null||!hid?"":r1(tl/hid*100),r.cat,(r.foto||[]).map(function(f){return f.url}).join(" "),r.sebabTxt].map(cell))});
   T.Rekap_Mingguan={h:["Kelompok","Minggu mulai","Hari tercatat","Telur","Hen-day (%)","Pakan (kg)","Berat telur (g)","FCR","Mati"],r:[]};
   state.cohorts.forEach(function(c){weeklyRows(c.key).reverse().forEach(function(w){T.Rekap_Mingguan.r.push([c.name,w.ws,w.days,w.telur,r1(w.henday),r1(w.pakan/1000),w.eg===null?"":w.eg,w.fcr===null?"":Math.round(w.fcr*100)/100,w.mati])})});
   T.Bobot={h:["Kelompok","Tanggal","Umur (minggu)","Jumlah ayam","Rata-rata (g)","Acuan (g)","Selisih (%)","Uniformity (%)","CV (%)","Terkecil","Terbesar","Bobot individu (g)"],r:[]};
@@ -626,6 +668,8 @@ function buildTables(){
   Object.keys(months).sort().forEach(function(m){var b=monthBiaya(m);T.Biaya_Bulanan.r.push([m,r1(b.pakan/1000),Math.round(b.biayaPakan),b.obat,b.lain,Math.round(b.total),b.telur,b.dijual,b.harga,Math.round(b.pend),b.biayaButir===null?"":Math.round(b.biayaButir),Math.round(b.laba)])});
   T.Stok={h:["Bahan","Stok awal (kg)","Tanggal stok awal","Perkiraan sekarang (kg)","Harga (Rp/kg)"],r:[]};
   var sn=stockNow();MIX_KEYS.forEach(function(k,i){T.Stok.r.push([MIX_NAMES[i],state.stock[k]===null||state.stock[k]===undefined?"":state.stock[k],state.stock.date,sn?r1(sn[k]):"",state.ing[k].h])});
+  T.Keuangan={h:["Tanggal","Kategori","Merek / nama","Kelompok","Harga satuan (Rp)","Jumlah","Satuan","Berat per satuan","Satuan berat","Total (Rp)","Harga per kg (Rp)","Catatan"],r:[]};
+  state.buys.slice().sort(function(a,b){return a.date<b.date?-1:1}).forEach(function(x){var pk=buyPerKg(x);T.Keuangan.r.push([x.date,x.kat,x.nama,x.c==="ALL"?"Semua":cohortBy(x.c).name,x.harga,x.qty,x.sat,x.berat===null||x.berat===undefined?"":x.berat,x.bsat,Math.round(buyTotal(x)),pk?Math.round(pk):"",x.cat].map(cell))});
   T.Racikan={h:["Fase"].concat(MIX_KEYS.map(function(k){return state.ing[k].n+" (%)"}),["Protein (%)","Lemak (%)","Serat (%)","Kalsium (%)","Fosfor (%)","EM (kkal/kg)","Harga (Rp/kg)"]),r:[]};
   PHASES.forEach(function(ph){var f=recipe(ph),s=mixStats(f);T.Racikan.r.push([ph].concat(f.map(function(x){return Math.round(x*1000)/10||""}),[r1(s.pk),r1(s.lk),r1(s.sk),Math.round(s.ca*100)/100,Math.round(s.p*100)/100,Math.round(s.me),Math.round(s.h)]))});
   T.Ringkasan={h:["Diperbarui","Kelompok","Hidup","Umur (minggu)","Fase","Hen-day 7 hari (%)","Bobot terakhir (g)","Status"],r:[]};
@@ -678,6 +722,7 @@ function buildAlerts(){
       if(s.k==="due")out.push({lv:"warn",t:nm+": vaksin "+it.n,d:it.ket+". Sisa "+s.days+" hari di jendela. Beri vitamin anti-stres 1 hari sebelum, saat, dan 2 hari sesudah.",tab:"sehat",ck:ck});
       else if(s.k==="late"&&s.days<=60)late.push(it.n+" ("+it.ket+")")});
     if(late.length)out.push({lv:"warn",t:nm+": riwayat vaksin belum dicatat",d:late.join("; ")+". Jika sudah diberikan sejak DOC, tandai di menu Sehat. Jika belum tahu, tanyakan ke penjual bibit atau dokter hewan.",tab:"sehat",ck:ck});
+    if(c.stunt){var sk9=statusKerdil(c);if(sk9.lv!=="info")out.push({lv:sk9.lv==="good"?"info":sk9.lv,t:nm+": "+sk9.t,d:sk9.d,tab:"bobot",ck:ck})}
     var lw=lastWeigh(ck);
     if(age>=21&&(!lw||diffDays(t,lw.date)>14))out.push({lv:"warn",t:nm+": waktunya timbang bobot",d:lw?"Terakhir "+diffDays(t,lw.date)+" hari lalu. Panduan: tiap 2 minggu.":"Belum pernah ditimbang. Mulai sebagai baseline.",tab:"bobot",ck:ck});
     else if(lw&&diffDays(t,lw.date)<=30){var dg=diagBobot(c).filter(function(x){return x.lv==="bad"||x.lv==="warn"})[0];if(dg)out.push({lv:dg.lv,t:nm+": "+dg.t,d:dg.d,tab:"bobot",ck:ck})}
@@ -697,14 +742,14 @@ function buildAlerts(){
   else{var pr=projectNeeds(1)[0];MIX_KEYS.forEach(function(k,i){var perDay=pr.kg[i]/7;if(perDay>0.01&&stockSet(k)){var days=sn[k]/perDay;
     if(days<7)out.push({lv:"bad",t:"Stok "+MIX_NAMES[i]+" tinggal sekitar "+fmt(Math.max(0,days),0)+" hari",d:"Sisa perkiraan "+fmt(Math.max(0,sn[k]),1)+" kg. Beli sekarang.",tab:"more",sub:"pakan"});
     else if(days<14)out.push({lv:"warn",t:"Stok "+MIX_NAMES[i]+" sekitar "+fmt(days,0)+" hari lagi",d:"Rencanakan pembelian minggu ini.",tab:"more",sub:"pakan"})}})}
-  var ord={bad:0,warn:1,info:2};out.sort(function(a,b){return ord[a.lv]-ord[b.lv]});return out;
+  uangAlerts(out);var ord={bad:0,warn:1,info:2};out.sort(function(a,b){return ord[a.lv]-ord[b.lv]});return out;
 }
 
 /* ================= UI: UMUM ================= */
 function $(i){return document.getElementById(i)}
 var TABS=[["home","Beranda",'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'],["catat","Catat",'<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>'],
   ["bobot","Bobot",'<path d="M12 4v3M5 20h14l-2-9H7z"/><circle cx="12" cy="14" r="1.2"/>'],["sehat","Sehat",'<path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/>'],
-  ["rekap","Rekap",'<path d="M5 20V10M12 20V4M19 20v-7"/>'],["more","Lainnya",'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>']];
+  ["rekap","Dashboard",'<path d="M5 20V10M12 20V4M19 20v-7"/>'],["more","Lainnya",'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>']];
 function toast(t){var el=$("toast");if(!el)return;el.textContent=t;el.className="toast on";clearTimeout(toast.t);toast.t=setTimeout(function(){el.className="toast"},2200)}
 function renderTabs(){var h="";TABS.forEach(function(t){h+='<button data-tab="'+t[0]+'"'+(t[0]===ui.tab?' aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>'});$("tabs").innerHTML=h}
 function chipsHTML(selected){
@@ -724,6 +769,20 @@ function alertRow(a){
   return'<div class="alert '+a.lv+'" '+(a.tab?'data-go="'+a.tab+(a.ck?":"+a.ck:"")+(a.sub?"|"+a.sub:"")+'" role="button" tabindex="0"':"")+'><span class="aic">'+ic+'</span><div class="grow"><b>'+esc(a.t)+'</b><span class="note">'+esc(a.d||"")+'</span></div></div>'}
 
 /* ================= BERANDA ================= */
+function siapTelur(){
+  var t=todayISO(),h='<div class="card"><h3>Persiapan bertelur</h3>';
+  activeCohorts().forEach(function(c){
+    var a=ageW(c,t);if(a>=22||c.stunt)return;
+    var lw=lastWeigh(c.key),fresh=lw&&diffDays(t,lw.date)<=14,ref=bwRef(c,a),st;
+    if(!fresh)st="Timbang dulu (data belum ada atau lebih dari 14 hari).";
+    else if(lw.diff===null||lw.diff===undefined)st="Bobot "+fmt(lw.avg,0)+" g, belum ada acuan.";
+    else if(lw.diff<-5)st="Bobot "+fmt(-lw.diff,0)+"% di bawah acuan: naikkan pakan 5%, cek cacing, jangan tambah lampu dulu.";
+    else if(lw.diff>5)st="Bobot "+fmt(lw.diff,0)+"% di atas acuan: kurangi pakan 5%.";
+    else st="Bobot sesuai acuan. Pertahankan.";
+    h+='<p class="note" style="margin:10px 0"><b>'+esc(c.name)+'</b> ('+fmt(a,1)+' mgg'+(ref?', acuan sekarang '+fmt(ref,0)+' g':'')+')<br>Pre-layer mulai '+dmy(addDays(c.birth,119))+', layer mulai '+dmy(addDays(c.birth,133))+'.<br>'+st+'</p>';
+  });
+  return h+'<ul class="note ul"><li>Timbang tiap minggu sampai bertelur.</li><li>Ganti fase pakan bertahap 5-7 hari. Jangan beri pakan layer sebelum waktunya.</li><li>Tambah cahaya hanya setelah bobot tercapai (sekitar 17-18 mgg), naik 30-60 menit per minggu sampai total 16 jam.</li><li>Air bersih selalu ada; kerang halus terpisah mulai pre-layer.</li></ul></div>';
+}
 function viewHome(){
   var t=todayISO(),h="",al=buildAlerts(),acts=activeCohorts(),totH=0,totT=0,totP=0;
   if(cfg.url&&!cfg.key)h+='<div class="warnbox"><b>Tinggal satu langkah: isi kode rahasia.</b> Tautan Google sudah tertanam. Masukkan kode rahasia skrip Anda agar catatan tersimpan ke Sheet dan Drive. <button class="btn small primary" style="margin-top:8px;display:block" data-go="more|data">Isi kode rahasia</button></div>';
@@ -731,9 +790,13 @@ function viewHome(){
   h+='<h2>Hari ini, '+dmy(t)+'</h2><div class="cgrid">';
   acts.forEach(function(c){
     var r=getRec(c.key,t),hid=effHidup(c.key,t),tg=targetG(c,t),logged=hasValue(r.pagi)&&hasValue(r.sore),ph=phaseAt(c,t),a=ageDays(c,t);totH+=hid;totT+=tg;totP+=tg*pgFrac(c,t);
-    h+='<button class="ccard" data-go="catat:'+c.key+'"><span class="cn">'+esc(c.name)+'</span><span class="ch">'+fmt(hid,0)+' ekor</span><span class="note">Umur '+Math.floor(a/7)+' mgg '+(a%7)+' hr · '+ph+'</span><span class="note">Target '+fmt(tg,0)+' g ('+fmt(gPerBird(c,t),0)+' g/ekor)</span><span class="pill '+(logged?"":"warn")+'">'+(logged?"Pakan tercatat":"Belum dicatat")+'</span></button>'});
-  h+='</div><div class="card"><b>Total '+fmt(totH,0)+' ekor</b> · target pakan hari ini <b>'+fmt(totT/1000,2)+' kg</b> (pagi '+fmt(totP/1000,2)+' kg, sore '+fmt((totT-totP)/1000,2)+' kg), 2x sehari</div><div class="card"><h3>Racikan hari ini</h3>'+todayRecipes()+'</div>';
-  h+='<h2>Perlu perhatian'+(al.length?' ('+al.length+')':'')+'</h2>';
+    var tm=num(r.mati)||0,sk=num(r.sakit)||0,pf=pgFrac(c,t),hp=hasValue(r.pagi),hs=hasValue(r.sore);
+    h+='<div class="ccard"><button class="cbody" data-go="catat:'+c.key+'"><span class="cn">'+esc(c.name)+'</span><span class="ch">'+fmt(hid,0)+' ekor</span><span class="note">Umur '+Math.floor(a/7)+' mgg '+(a%7)+' hr · '+ph+'</span><span class="note">Pakan hari ini '+fmt(tg,0)+' g ('+fmt(gPerBird(c,t),0)+' g/ekor)</span>'+(tm?'<span class="note"><b>'+fmt(tm,0)+' mati hari ini</b></span>':'')+'</button>'+
+      '<div class="qa"><button class="qb'+(hp?' on':'')+'" data-act="qFeed" data-ck="'+c.key+'" data-m="pagi">Pagi'+(hp?' ✓':'')+'<br><small>'+fmt(tg*pf,0)+' g</small></button><button class="qb'+(hs?' on':'')+'" data-act="qFeed" data-ck="'+c.key+'" data-m="sore">Sore'+(hs?' ✓':'')+'<br><small>'+fmt(tg*(1-pf),0)+' g</small></button>'+
+      '<button class="qb bad" data-act="qMati" data-ck="'+c.key+'">+1 mati</button><button class="qb warn" data-act="qSakit" data-ck="'+c.key+'">Sakit'+(sk?' ('+fmt(sk,0)+')':'')+'</button></div></div>'});
+  
+h+='</div><div class="card"><b>Total '+fmt(totH,0)+' ekor</b> · target pakan hari ini <b>'+fmt(totT/1000,2)+' kg</b> (pagi '+fmt(totP/1000,2)+' kg, sore '+fmt((totT-totP)/1000,2)+' kg), 2x sehari</div><div class="card"><h3>Racikan hari ini</h3>'+todayRecipes()+'</div>';
+  h+='<button class="btn primary" style="width:100%;margin-bottom:12px" data-go="rekap">Buka Dashboard pantauan</button>';h+=siapTelur();h+=raporHome();h+=uangHomeCard();h+='<h2>Perlu perhatian'+(al.length?' ('+al.length+')':'')+'</h2>';
   if(!al.length)h+='<div class="okbox">Tidak ada peringatan. Pertahankan rutinitas harian.</div>';
   else{al.slice(0,ui.allAlerts?99:5).forEach(function(a){h+=alertRow(a)});if(al.length>5)h+='<button class="btn small" data-act="allAlerts">'+(ui.allAlerts?"Tampilkan lebih sedikit":"Lihat semua "+al.length)+'</button>'}
   var done=0;JADWAL.forEach(function(j){if((state.tasks[t+"|"+j.id]||{}).v)done++});
@@ -742,6 +805,7 @@ function viewHome(){
   h+='</div>';
   var sn=stockNow();
   h+='<div class="card"><h3>Stok pakan</h3>'+(sn?'<table class="mix"><tr><th>Bahan</th><th>Perkiraan sisa</th></tr>'+activeKeys().filter(stockSet).map(function(k){return'<tr><td>'+esc(state.ing[k].n)+'</td><td>'+fmt(Math.max(0,sn[k]),1)+' kg</td></tr>'}).join("")+'</table>':'<p class="note">Stok awal belum diisi.</p>')+'<button class="btn small" style="margin-top:8px" data-go="more|pakan">Buka Pakan dan stok</button></div>';
+  h+=caraPakai();
   return h;
 }
 
@@ -750,8 +814,9 @@ function viewCatat(){
   var c=curC(),ck=c.key,r=getRec(ck,ui.date),a=ageW(c,ui.date),ph=phaseAt(c,ui.date);
   var h=chipsHTML(ck);
   h+='<div class="datebar"><button class="btn" data-day="-1" aria-label="Hari sebelumnya">&lsaquo;</button><input type="date" id="dateIn" value="'+ui.date+'"><button class="btn" data-day="1" aria-label="Hari berikutnya">&rsaquo;</button><button class="btn" data-day="0">Hari ini</button></div>';
-  h+='<div class="target"><span class="note">'+esc(c.name)+' · umur '+fmt(a,1)+' minggu · fase <b>'+ph+'</b></span><div class="big" id="tgTotal"></div><div class="note" id="tgSplit"></div><div id="mixBox"></div><div id="phaseTip"></div><div id="adjBox" style="margin-top:8px"></div></div>';
-  h+=sec("ayam","Ayam dan kondisi",'<div class="grid g3">'+inp("hidup","Hidup",r,{ph:String(lastHidup(ck,ui.date))})+inp("mati","Mati",r)+inp("sakit","Sakit",r)+'</div>'+
+  h+='<div class="target"><span class="note">'+esc(c.name)+' · umur '+fmt(a,1)+' minggu · fase <b>'+ph+'</b></span><div class="big" id="tgTotal"></div><div class="note" id="tgSplit"></div><div id="mixBox"></div><div id="phaseTip"></div><div id="adjBox" style="margin-top:8px"></div><div id="sickBox"></div></div>';
+  h+='<div class="card note"><b>'+(c.sistem==="baterai"?"Baterai":"Umbaran")+':</b> '+(c.sistem==="baterai"?"ayam tidak bisa mencari makan, jadi ransum harus lengkap. Jaga air selalu tersedia, ventilasi lancar, kotoran rutin dibuang.":"ayam banyak bergerak. Pantau bobot dan sisa pakan, sediakan kerang halus terpisah saat bertelur, tanyakan jadwal obat cacing ke dokter hewan.")+'</div>';
+  h+=sec("ayam","Ayam dan kondisi",'<div class="okbox" id="hidupBox" style="margin:0 0 10px"></div><div class="grid g2">'+inp("mati","Mati hari ini (ekor)",r)+inp("sakit","Sakit hari ini (ekor)",r)+'</div><details style="margin-top:10px"><summary class="note">Koreksi jumlah hidup (jarang dipakai)</summary><div style="margin-top:8px">'+inp("hidup","Jumlah hidup di awal hari ini (kosongkan agar otomatis)",r,{ph:String(lastHidup(ck,ui.date))})+'</div></details>'+
     '<div class="grid" style="margin-top:10px"><div><label class="f" for="f_kond">Kotoran dan perilaku</label><select id="f_kond" data-f="kond">'+["","Normal","Mencret","Lesu","Lainnya"].map(function(o){return'<option '+((r.kond||"")===o?"selected":"")+'>'+o+'</option>'}).join("")+'</select></div>'+inp("kondcat","Catatan kondisi",r,{text:1})+'</div>');
   h+=sec("pakan","Pakan 2x sehari (gram, seluruh kelompok)",'<div class="grid g2">'+inp("pagi","Pakan pagi (g)",r)+inp("sore","Pakan sore (g)",r)+inp("sisap","Sisa pagi (g), timbang sebelum pakan sore",r)+inp("sisa","Sisa sore (g), timbang 17.00",r)+inp("tamb","Tambahan: maggot, azolla, pepaya (g)",r)+'</div><div class="note" id="consInfo" style="margin-top:8px"></div><button class="btn small" style="margin-top:8px" data-act="fillTarget">Isi pagi dan sore sesuai target</button> <button class="btn small" data-act="copyYest">Salin dari kemarin</button><div id="suplBox" class="note" style="margin-top:8px"></div>');
   var beri=r.beri||[];
@@ -782,7 +847,7 @@ function refreshDerived(){
   var sp=num(r.sisap);if(sp>0)el("consInfo").innerHTML+='<br>Sisa pagi '+fmt(sp,0)+' g: kurangi pakan sore menjadi sekitar <b>'+fmt(Math.max(0,tg*(1-pf)-sp),0)+' g</b>.';
   var sg=suggestAdj(c,3),ad=adjOf(c),ab='<div class="note">Koreksi takaran: <b>'+fmt(ad,2)+'</b> ('+(ad<1?"dikurangi "+fmt((1-ad)*100,0)+"% dari tabel":ad>1?"ditambah "+fmt((ad-1)*100,0)+"% dari tabel":"sesuai tabel")+').</div>';
   if(sg&&Math.abs(sg.adj-ad)>=.03)ab+='<div class="warnbox" style="margin:8px 0 0">Konsumsi '+sg.days+' hari terakhir '+(sg.ratio<1?"hanya ":"")+fmt(sg.ratio*100,0)+'% dari tabel dasar. Saran koreksi <b>'+fmt(sg.adj,2)+'</b>. <button class="btn small" data-act="applyAdj" data-v="'+sg.adj+'">Terapkan</button></div>';
-  el("adjBox").innerHTML=ab;
+  el("adjBox").innerHTML=ab;el("sickBox").innerHTML=sickBoxHTML(c,ui.date);if(el("hidupBox"))el("hidupBox").innerHTML='Ayam hidup sekarang: <b>'+fmt(hid,0)+' ekor</b> (otomatis: jumlah awal dikurangi yang mati)';
   el("suplBox").innerHTML='Tambahan maksimal untuk '+fmt(hid,0)+' ekor: '+suplFor(c,ui.date).map(function(s){return s[0].replace(/ \(.*\)/,"")+" "+fmt(s[1]*hid,0)+" g"}).join(", ")+". Azolla dan sayur dicampur ke pakan pagi, maggot dan pepaya ke pakan sore (tidak ada jam pakan ketiga).";
   var tl=num(r.telur);
   el("henInfo").innerHTML=tl===null?"Belum bertelur: biarkan kosong.":'Hen-day hari ini: <b>'+fmt(hid>0?tl/hid*100:null,0)+'%</b>';
@@ -809,6 +874,44 @@ function weightChart(c){
   return s+"</svg>";
 }
 function clampN(v,a,b){return Math.min(b,Math.max(a,v))}
+function kerdilCard(c){
+  var lw=lastWeigh(c.key),hint="";
+  if(lw&&lw.v&&lw.v.length){var k=lw.v.filter(function(x){return x<lw.avg*.9}).length;hint='<p class="note">Timbang terakhir ('+dmy(lw.date)+'): <b>'+k+' dari '+lw.v.length+' ayam</b> di bawah 90% rata-rata ('+fmt(lw.avg*.9,0)+' g).</p>'}
+  var h='<div class="card"><h3>Ayam kerdil / stunting</h3>';
+  if(c.stunt){var st=statusKerdil(c),n=effHidup(c.key,todayISO()),biaya=n*gPerBird(c,todayISO())*30/1000*mixStats(mixAt(c,todayISO())).h;
+    h+=alertRow({lv:st.lv,t:st.t,d:st.d})+'<p class="note">Biaya pakan '+n+' ekor sekitar <b>'+rp(biaya)+' per bulan</b>.</p>'+field('data-c="'+state.cohorts.indexOf(c)+'" data-cf="batas"',"Batas perawatan (hari)",c.batas||28)+field('id="stK"',"Jumlah ekor (kosong = semua)","")+'<div class="grid g2" style="margin-top:10px"><button class="btn primary" data-act="unstunt">Gabungkan kembali</button><button class="btn danger" data-act="afkir">Jual / potong</button></div>'}
+  else h+=hint+'<p class="note">Pisahkan ayam yang bobotnya di bawah 90% rata-rata kelompok seumur.</p>'+field('id="stN"',"Jumlah ayam kerdil (ekor)","")+'<button class="btn primary" style="width:100%;margin-top:10px" data-act="stunt">Buat kelompok kerdil</button>';
+  return h+'<b>Penanganan</b><ol class="note ol"><li>Periksa paruh, kaki, kotoran, napas, dan kutu. Ayam sakit dikarantina, jangan hanya dianggap kecil.</li><li>Tanyakan dokter hewan soal obat cacing dan koksidiosis.</li><li>Beri pakan Grower (protein sekitar 19%), tempat pakan cukup agar tidak berebut. Jangan beri pakan layer sebelum bobot mengejar.</li><li>Tambahan protein: maggot segar sedikit demi sedikit. Vitamin dan probiotik 3-5 hari sesuai label.</li><li>Timbang tiap minggu. Gabungkan kembali bila sudah minimal 90% dari rata-rata kelompok asal dan sehat.</li><li>Tidak naik dalam 3-4 minggu: minta dokter hewan memeriksa, pertimbangkan afkir.</li></ol></div>';
+}
+function statusKerdil(c){
+  var t=todayISO(),hari=c.mulai?diffDays(t,c.mulai):0,batas=num(c.batas)||28,a=cohortBy(c.asal);
+  function pct(w){var al=state.weigh.filter(function(x){return x.c===a.key&&Math.abs(diffDays(x.date,w.date))<=10})[0],ref=al?al.avg:bwRef(c,ageW(c,w.date));return ref?w.avg/ref*100:null}
+  var l=state.weigh.filter(function(x){return x.c===c.key}).sort(function(x,y){return x.date<y.date?-1:1}),last=l[l.length-1],p=last?pct(last):null,p0=l.length>1?pct(l[0]):null,o={hari:hari,batas:batas,p:p};
+  if(!last||diffDays(t,last.date)>10){o.lv="warn";o.t="Timbang dulu";o.d="Belum ada timbangan 10 hari terakhir, jadi belum bisa dinilai."}
+  else if(p>=90){o.lv="good";o.t="Siap digabung kembali";o.d="Bobot "+fmt(p,0)+"% dari kelompok asal. Pastikan sehat, lalu gabungkan."}
+  else if(hari>=batas&&p0!==null&&p-p0<5){o.lv="bad";o.t="Sarankan jual atau potong";o.d=hari+" hari dirawat, bobot "+fmt(p,0)+"% dan naiknya kurang dari 5 poin."}
+  else{o.lv="info";o.t="Lanjutkan perawatan";o.d="Hari ke-"+hari+" dari "+batas+", bobot "+fmt(p,0)+"% dari kelompok asal."+(hari>=batas?" Masih naik, beri tambahan 2 minggu.":"")}
+  return o;
+}
+function afkirKerdil(c,k){
+  var t=todayISO(),hid=effHidup(c.key,t);
+  setField(c.key,t,"hidup",hid-k+(num(getRec(c.key,t).mati)||0));
+  state.health.push({id:uid(),_t:Date.now(),date:t,c:c.key,cname:c.name,jenis:"Lainnya",produk:"Afkir kerdil",batch:"",dosis:"",cara:"",henti:0,catatan:k+" ekor dijual / dipotong"});
+  if(k>=hid){c.aktif=false;c._t=Date.now();ui.cohort=c.asal}queueSave();
+}
+function pisahKerdil(c,k){
+  var t=todayISO(),hid=effHidup(c.key,t),key="S"+Date.now(),mati=num(getRec(c.key,t).mati)||0;
+  setField(c.key,t,"hidup",hid+mati-k);
+  var n=clone(c);n.key=key;n.name=c.name+" - Kerdil";n.n=k;n.stunt=true;n.asal=c.key;n.mulai=t;n.adj=1.05;n.tujuan="Perawatan kerdil";n._t=Date.now();state.cohorts.push(n);
+  Object.keys(state.vax).forEach(function(v){var p=v.split("|");if(p[0]===c.key)state.vax[key+"|"+p[1]]=clone(state.vax[v])});
+  ui.cohort=key;queueSave();
+}
+function gabungKerdil(c,k){
+  var t=todayISO(),a=cohortBy(c.asal),all=effHidup(c.key,t),hid=k||all;
+  setField(a.key,t,"hidup",effHidup(a.key,t)+(num(getRec(a.key,t).mati)||0)+hid);
+  setField(c.key,t,"hidup",all-hid+(num(getRec(c.key,t).mati)||0));
+  if(hid>=all){c.aktif=false;c._t=Date.now();ui.cohort=a.key}queueSave();
+}
 function viewBobot(){
   var c=curC(),ck=c.key,dw=draft.w[ck]||(draft.w[ck]={date:todayISO(),v:[],slots:null});
   var a=ageW(c,dw.date),ref=bwRef(c,a),slots=Math.max(dw.v.length,dw.slots||Math.min(Math.max(curHidup(c),1),10));
@@ -817,7 +920,7 @@ function viewBobot(){
   for(var i=0;i<slots;i++)h+='<div><label class="f" for="w'+i+'">Ayam '+(i+1)+'</label><input id="w'+i+'" type="number" inputmode="decimal" data-w="v'+i+'" value="'+esc(dw.v[i]===undefined?"":dw.v[i])+'"></div>';
   h+='</div><button class="btn small" style="margin-top:8px" data-act="addSlot">+ Tambah kolom ayam</button><div id="wRes" style="margin-top:10px"></div><button class="btn primary" style="width:100%;margin-top:10px" data-act="saveW">Simpan hasil timbang</button></div>';
   h+='<div class="card"><h3>Kurva bobot</h3>'+weightChart(c)+'<p class="note">Hijau putus-putus: acuan'+(c.key==="ISA"?" Isa Brown (perkiraan)":" yang diskalakan dari bobot umur 12 minggu di menu Kelompok ("+(c.w12||"-")+" g)")+'. Kuning: bobot Anda. Merah: hari ini.</p></div>';
-  var dg=diagBobot(c);h+='<div class="card"><h3>Diagnosis cepat</h3>'+dg.map(alertRow).join("")+'</div>';
+  h+=kerdilCard(c);var dg=diagBobot(c);h+='<div class="card"><h3>Diagnosis cepat</h3>'+dg.map(alertRow).join("")+'</div>';
   var list=state.weigh.filter(function(x){return x.c===ck}).sort(function(a,b){return a.date<b.date?1:-1});
   h+='<div class="card"><h3>Riwayat timbang</h3>';
   if(!list.length)h+='<div class="empty">Belum ada data.</div>';
@@ -839,7 +942,7 @@ function refreshW(){
 
 /* ================= KESEHATAN ================= */
 function viewSehat(){
-  var c=curC(),ck=c.key,t=todayISO(),h=chipsHTML(ck)+'<h2>Program vaksin: '+esc(c.name)+'</h2><p class="note">Umur '+ageDays(c,t)+' hari. Kerangka mengikuti program inti Anda. Riwayat vaksin DOC tidak diketahui, jadi tandai yang sudah dilakukan. Konfirmasi jadwal dan produk ke dokter hewan atau Puskeswan.</p>';
+  var c=curC(),ck=c.key,t=todayISO(),h=chipsHTML(ck)+'<h2>Program vaksin: '+esc(c.name)+'</h2><p class="note">Umur '+ageDays(c,t)+' hari. Jadwal mengikuti tabel Program Vaksinasi Pullet 2024 dan Layer Produksi. Riwayat vaksin DOC tidak diketahui, jadi tandai yang sudah dilakukan. Konfirmasi jadwal dan produk ke dokter hewan atau Puskeswan.</p>';
   function items(grp){
     return VAX.filter(function(it){return it.g===grp}).map(function(it){
       var s=vaxState(c,it,t),rg=dmy(addDays(c.birth,it.a))+" - "+dmy(addDays(c.birth,it.b));
@@ -848,16 +951,17 @@ function viewSehat(){
         '<input type="date" class="vd" data-vdate="'+it.id+'" value="'+t+'"><button class="btn small primary" data-act="vaxDone" data-id="'+it.id+'">Sudah</button><button class="btn small" data-act="vaxSkip" data-id="'+it.id+'">Lewati</button>';
       return'<div class="vrow"><div class="grow"><b>'+esc(it.n)+'</b><span class="note">'+it.ket+' · jendela '+rg+'</span>'+tx+'</div><div class="vact">'+acts+'</div></div>'}).join("");
   }
-  h+='<div class="card"><h3>Program inti</h3>'+items("inti")+'</div>';
-  h+='<details class="sec"><summary>Contoh tambahan dari panduan (opsional, tanya dokter hewan)</summary><div class="body">'+items("opsi")+'</div></details>';
+  h+='<div class="card"><h3>Program pullet dan layer</h3><div class="warnbox">Vaksin yang terlewat jangan disuntikkan sekaligus. Minta dokter hewan menyusun jadwal susulan. ILT hanya bila daerah Anda ada kasus.</div>'+items("inti")+'</div>';
+  h+='<details class="sec"><summary>Program lama (untuk riwayat)</summary><div class="body">'+items("lama")+'</div></details>';
+  h+='<details class="sec"><summary>Obat cacing (opsional, tanya dokter hewan)</summary><div class="body">'+items("opsi")+'</div></details>';
   var rt=[["vit","Vitamin / multivitamin",ph0(c,t)?30:14,"Starter-grower: 3 hari tiap 2 minggu. Layer: 3 hari tiap bulan"],["prob","Probiotik",14,"3 hari berturut-turut tiap 2 minggu"],["jamu","Jamu",4,"2-3 hari per minggu, selang-seling dengan vitamin"],["cac","Obat cacing",120,"Sesuai saran dokter hewan, sekitar tiap 3-4 bulan masa produksi"]];
   h+='<div class="card"><h3>Rutinitas vitamin, probiotik, jamu</h3><div class="list">'+rt.map(function(x){var lg=lastGiven(ck,x[0]),since=lg?diffDays(t,lg):null,due=since===null||since>=x[2];
     return'<div class="row"><div class="grow"><b>'+x[1]+'</b><span class="note">'+x[3]+'</span></div><span class="pill '+(due?"warn":"")+'">'+(lg?"terakhir "+since+" hari lalu":"belum dicatat")+'</span></div>'}).join("")+'</div><p class="note">Status dari catatan harian (Diberikan hari ini) dan log di bawah. Jangan campur elektrolit dan jamu di hari yang sama. Vaksin air minum jangan dicampur vitamin berklorin atau desinfektan.</p></div>';
   var d=draft.h||(draft.h={date:todayISO(),c:"ALL",jenis:"Vitamin",produk:"",batch:"",dosis:"",cara:"",henti:"0",catatan:""});
   h+='<h2>Log kesehatan</h2><div class="card"><div class="grid g2"><div><label class="f" for="hd">Tanggal</label><input id="hd" type="date" data-h="date" value="'+d.date+'"></div>'+
     '<div><label class="f" for="hc">Kelompok</label><select id="hc" data-h="c"><option value="ALL"'+(d.c==="ALL"?" selected":"")+'>Semua</option>'+state.cohorts.map(function(x){return'<option value="'+x.key+'"'+(d.c===x.key?" selected":"")+'>'+esc(x.name)+'</option>'}).join("")+'</select></div>'+
-    prodHSelect(d)+'<div><label class="f" for="hj">Jenis</label><select id="hj" data-h="jenis">'+JENIS.map(function(j){return'<option'+(d.jenis===j?" selected":"")+'>'+j+'</option>'}).join("")+'</select></div>'+
-    '<div><label class="f" for="hp">Nama produk</label><input id="hp" data-h="produk" value="'+esc(d.produk)+'"></div><div><label class="f" for="hb">No. batch</label><input id="hb" data-h="batch" value="'+esc(d.batch)+'"></div>'+
+    '<div><label class="f" for="hj">Jenis</label><select id="hj" data-h="jenis">'+JENIS.map(function(j){return'<option'+(d.jenis===j?" selected":"")+'>'+j+'</option>'}).join("")+'</select></div>'+
+    prodHSelect(d)+'<div><label class="f" for="hp">Nama produk</label><input id="hp" data-h="produk" value="'+esc(d.produk)+'"></div><div><label class="f" for="hb">No. batch</label><input id="hb" data-h="batch" value="'+esc(d.batch)+'"></div>'+
     '<div><label class="f" for="hdo">Dosis</label><input id="hdo" data-h="dosis" value="'+esc(d.dosis)+'"></div><div><label class="f" for="hca">Cara</label><input id="hca" data-h="cara" placeholder="air minum, suntik..." value="'+esc(d.cara)+'"></div>'+
     '<div><label class="f" for="hh">Masa henti (hari)</label><input id="hh" type="number" inputmode="numeric" data-h="henti" value="'+esc(d.henti)+'"></div></div>'+
     '<div style="margin-top:10px"><label class="f" for="hn">Reaksi / catatan</label><textarea id="hn" data-h="catatan">'+esc(d.catatan)+'</textarea></div><div class="note" id="hFree" style="margin-top:8px"></div><button class="btn primary" style="width:100%;margin-top:10px" data-act="saveH">Simpan ke log</button></div>';
@@ -877,7 +981,9 @@ function refreshH(){var d=draft.h,el=$("hFree");if(!el||!d)return;var n=num(d.he
 
 /* ================= REKAP ================= */
 function viewRekap(){
-  var h='<div class="subtabs">'+[["mgg","Mingguan"],["biaya","Biaya"],["proj","Proyeksi Isa"],["tetas","Telur tetas"]].map(function(s){return'<button data-rsub="'+s[0]+'" aria-pressed="'+(ui.rekapSub===s[0])+'">'+s[1]+'</button>'}).join("")+'</div>';
+  var h='<div class="subtabs">'+[["dash","Pantau"],["kin","Kinerja"],["mgg","Mingguan"],["biaya","Biaya"],["proj","Proyeksi Isa"],["tetas","Telur tetas"]].map(function(s){return'<button data-rsub="'+s[0]+'" aria-pressed="'+(ui.rekapSub===s[0])+'">'+s[1]+'</button>'}).join("")+'</div>';
+  if(ui.rekapSub==="dash")return h+viewDash();
+  if(ui.rekapSub==="kin")return h+viewKinerja();
   if(ui.rekapSub==="biaya")return h+viewBiaya();
   if(ui.rekapSub==="proj")return h+viewProj();
   if(ui.rekapSub==="tetas")return h+viewTetas();
@@ -924,15 +1030,84 @@ function viewTetas(){
   return h+'</div><p class="note">Fertilitas = fertil / masuk x 100. Daya tetas = menetas / fertil x 100. Tidak ada target resmi Kuntara/Elba, pakai data sendiri sebagai pembanding. Isa Brown jangan ditetaskan.</p>';
 }
 
+/* ================= DASHBOARD ================= */
+function hdpMin(c){return num(c.hdpMin)||(c.strain==="isa"?95:60)}
+function hari14(c){var o=[],t=todayISO();for(var i=13;i>=0;i--){var d=addDays(t,-i),r=getRec(c.key,d),h=effHidup(c.key,d),cn=consumed(r),tg=h*gPerBird(c,d),ok=hasValue(r.pagi)&&hasValue(r.sore),tl=num(r.telur);o.push({d:d,r:r,h:h,g:ok&&h?cn/h:null,pk:ok&&tg?cn/tg*100:null,hdp:tl!==null&&h?tl/h*100:null})}return o}
+function sparkD(vals,min,label){
+  var W=320,H=70,top=Math.max.apply(null,[110,min].concat(vals.filter(function(v){return v!==null}))),s='',Y=function(v){return H-4-v/top*(H-10)};
+  vals.forEach(function(v,i){if(v!==null)s+='<rect x="'+(i*W/14+3)+'" y="'+Y(v)+'" width="'+(W/14-6)+'" height="'+(H-4-Y(v))+'" rx="2" fill="'+(v<min?"var(--bad)":"var(--leaf)")+'"/>'});
+  var last=vals.filter(function(v){return v!==null}).pop();
+  return'<div class="note" style="margin-top:10px">'+label+': <b>'+(last===undefined?"belum ada data":fmt(last,0)+"%")+'</b> (batas '+min+'%)</div><svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+label+' 14 hari">'+s+'<line x1="0" x2="'+W+'" y1="'+Y(min)+'" y2="'+Y(min)+'" stroke="currentColor" stroke-dasharray="4 3" opacity=".6"/></svg>';
+}
+function masalah(c,days){
+  var m=[],t=todayISO(),min=hdpMin(c),last=days.filter(function(x){return x.pk!==null}).pop(),lw=lastWeigh(c.key);
+  if(last&&last.pk<95)m.push(["Pakan dimakan "+fmt(last.pk,0)+"% ("+dmy(last.d).slice(0,5)+")",2,"Lesu / kurang makan"]);
+  var e=days.slice(7).filter(function(x){return x.hdp!==null});
+  if(e.length>=3&&ageW(c,t)>=25){var v=sum(e.map(function(x){return x.hdp}))/e.length;if(v<min)m.push(["Telur "+fmt(v,0)+"%, batas "+min+"%",7,"Telur turun"])}
+  if(lw&&lw.diff<-5)m.push(["Bobot "+fmt(-lw.diff,0)+"% di bawah acuan",3,"Bobot kurang"]);
+  var r=getRec(c.key,t);if(num(r.sakit)>0)m.push([r.sakit+" ekor sakit",2,"Pilih gejala"]);
+  if(r.kond==="Mencret")m.push(["Kotoran mencret",1,"Mencret"]);
+  return m;
+}
+function viewDash(){
+  var t=todayISO(),h='<button class="btn" style="width:100%;margin-bottom:10px" data-go="more|sop">SOP, jadwal lampu, dan biaya listrik</button><h2>Pantauan 14 hari</h2>';
+  activeCohorts().forEach(function(c){
+    var days=hari14(c),m=masalah(c,days),ada=days.some(function(x){return x.pk!==null||x.hdp!==null}),lw=lastWeigh(c.key),i=state.cohorts.indexOf(c);
+    h+='<div class="card"><h3>'+esc(c.name)+' <span class="pill '+(m.length?"bad":ada?"":"warn")+'">'+(m.length?"Perlu tindakan":ada?"Aman":"Belum ada data")+'</span></h3><p class="note">'+curHidup(c)+' ekor · '+fmt(ageW(c,t),1)+' mgg · '+phaseAt(c,t)+' · bobot '+(lw?fmt(lw.avg,0)+" g":"belum ditimbang")+'</p>';
+    m.forEach(function(x){h+='<div class="warnbox" style="margin-bottom:6px"><b>'+esc(x[0])+'</b><button class="btn small" style="display:block;margin-top:6px" data-act="tangani" data-ck="'+c.key+'" data-i="'+x[1]+'">Tangani: '+x[2]+'</button></div>'});
+    h+=sparkD(days.map(function(x){return x.pk}),95,"Pakan dimakan vs target")+sparkD(days.map(function(x){return x.hdp}),hdpMin(c),"Produksi telur (HDP)");
+    h+='<details><summary class="note">Buku harian 7 hari dan batas telur</summary><div class="scroll"><table class="t"><tr><th>Tgl</th><th>Pakan g/ekor</th><th>Telur</th><th>Vitamin / obat</th><th>Mati</th></tr>'+days.slice(7).reverse().map(function(x){
+      var beri=(x.r.beri||[]).map(function(k){return BERI.filter(function(b){return b[0]===k}).map(function(b){return b[1]})[0]});if(x.r.prod)beri.push(prodName(x.r.prod));if(x.r.vit)beri.push(x.r.vit);
+      state.health.forEach(function(q){if(q.date===x.d&&(q.c===c.key||q.c==="ALL"))beri.push(q.produk||q.jenis)});
+      return'<tr><td>'+dmy(x.d).slice(0,5)+'</td><td'+(x.pk!==null&&x.pk<95?' class="hot"':'')+'>'+fmt(x.g,0)+'</td><td>'+(hasValue(x.r.telur)?esc(x.r.telur):"-")+'</td><td>'+esc(beri.join(", ")||"-")+'</td><td>'+esc(x.r.mati||"-")+'</td></tr>'}).join("")+'</table></div>'+field('data-c="'+i+'" data-cf="hdpMin"',"Batas produksi telur (%)",hdpMin(c))+'</details></div>';
+  });
+  return h+'<p class="note">Hijau: sesuai batas. Merah: di bawah batas. Garis putus: batas. Peringatan telur baru aktif mulai umur 25 minggu.</p>';
+}
+/* ================= SOP LAYER DAN LAMPU ================= */
+/* [minggu mulai, minggu akhir, jam cahaya, pakan, g/ekor SOP, medikasi/vaksin, cara] */
+var SOP=[
+[1,1,22,"Starter","","Vaksin sesuai menu Sehat, vitamin","Pemanas cukup, lampu hampir penuh agar anak ayam menemukan pakan dan air."],
+[2,3,18,"Starter","","Vaksin, vitamin","Kurangi lama lampu bertahap (18 lalu 16 jam)."],
+[4,5,13,"Starter","","Vaksin, vitamin","Turunkan bertahap menuju cahaya alami. Timbang tiap minggu."],
+[6,15,12,"Grower lalu Developer","","Vaksin, obat cacing bila ada indikasi","Cahaya alami saja. Timbang tiap 2 minggu, jaga keseragaman di atas 80%."],
+[16,16,12,"CP 522 / Developer","75-79","Vitamin 3 hari","Saat pindah kandang: lampu 24 jam 3 hari, lalu 12 jam. Timbang 20-40 ekor yang ditandai."],
+[17,17,12,"Pre-layer","78-82","ND+IB live, AI killed","Bila bobot sekitar 1400 g dan uniformity di atas 80%, boleh mulai stimulasi cahaya."],
+[18,18,12,"Pre-layer","82-88","Coryza (opsional), vitamin","Bila intake kurang, tambah lampu 2 jam pukul 23.00-01.00. Ganti pakan layer saat hen-day 2%."],
+[19,19,13,"Layer","85-91","Obat cacing, cek titer darah","Cacing gilik dan pita, ulang 2 minggu kemudian. Lampu mati 19.00-06.00."],
+[20,20,13.5,"Layer","91-97","ND+IB killed, vitamin","Lampu mati 19.00-05.30. Timbang."],
+[21,21,14,"Layer","95-100","Vitamin, imunostimulan","Cek kutu. Lampu mati 19.00-05.00."],
+[22,22,14.5,"Layer","100-105","ND+IB live, vitamin","Vaksin live diulang tiap 4-5 minggu. Lampu mati 19.30-05.00."],
+[23,23,15,"Layer","105-110","","Lampu mati 20.00-05.00."],
+[24,24,15.5,"Layer","110-115","","Lampu mati 20.00-04.30."],
+[25,31,16,"Layer","115-120","Imunostimulan, ND+IB live (minggu 27)","Lampu mati 20.00-04.00. Jangan kurangi lama cahaya selama bertelur."],
+[32,35,16,"Layer","115-120","ND+IB live, vitamin","Pantau hen-day, air minum, dan berat telur."],
+[36,38,16,"Layer","115-120","AI killed (boleh sampai minggu 38), ND+IB live","Sesuaikan dengan kondisi penyakit di daerah."],
+[39,100,16,"Layer","115-120","ND+IB live tiap 4-5 minggu, obat cacing berkala","Timbang tiap bulan. Seleksi ayam tidak produktif. Evaluasi afkir sekitar minggu 80-90."]];
+function sopNow(c){var w=Math.floor(ageW(c,todayISO()))+1;return SOP.filter(function(x){return w>=x[0]&&w<=x[1]})[0]||SOP[SOP.length-1]}
+function jamLampu(c){var x=sopNow(c),lw=lastWeigh(c.key);if(x[0]>=17&&lw&&lw.diff<-5)return 0;return x[0]<6?x[2]-12:Math.max(0,x[2]-12)}
+function viewSop(){
+  var c=curC(),t=todayISO(),k=state.keu,n=num(k.lN)||4,w=num(k.lW)||7,tr=num(k.lT)||1352,x=sopNow(c),j=jamLampu(c),kwh=n*w*j/1000,full=n*w*4/1000*30*tr,lw=lastWeigh(c.key),on=(state.tasks[t+"|lampu"]||{}).v;
+  var h=chipsHTML(c.key)+'<h2>SOP layer dan lampu</h2><div class="card"><h3>Hari ini: minggu ke-'+(Math.floor(ageW(c,t))+1)+'</h3><p class="note">Cahaya SOP <b>'+x[2]+' jam</b>, lampu tambahan <b>'+fmt(j,1)+' jam</b> (siang alami sekitar 12 jam).</p>';
+  if(x[0]>=17&&lw&&lw.diff<-5)h+='<div class="warnbox">Bobot di bawah acuan: tahan penambahan lampu sampai bobot mengejar.</div>';
+  h+='<label class="tog"><input type="checkbox" data-task="lampu" '+(on?"checked":"")+'><span>Lampu / timer sudah dicek hari ini</span></label></div>';
+  h+='<div class="card"><h3>Biaya listrik lampu</h3><div class="grid g3">'+field('data-keu="lN"',"Jumlah lampu",n)+field('data-keu="lW"',"Watt per lampu",w)+field('data-keu="lT"',"Rp per kWh",tr)+'</div><table class="mix" style="margin-top:8px"><tr><td class="l">Sekarang per bulan</td><td>'+fmt(kwh*30,1)+' kWh · <b>'+rp(kwh*30*tr)+'</b></td></tr><tr><td class="l">Saat 16 jam (4 jam lampu)</td><td><b>'+rp(full)+'</b> per bulan</td></tr></table><button class="btn small" style="margin-top:8px" data-act="catatListrik" data-v="'+Math.round(kwh*30*tr)+'">Catat biaya bulan ini ke Keuangan</button></div>';
+  h+='<h2>Dari DOC sampai afkir</h2>';
+  SOP.forEach(function(q){var key="sop|"+c.key+"|"+q[0],done=(state.tasks[key]||{}).v,now=q===x;
+    h+='<details class="sec" '+(now?"open":"")+'><summary><span class="tick'+(done?" done":"")+'">&#10003;</span>Minggu '+q[0]+(q[1]>q[0]?"-"+(q[1]===100?"afkir":q[1]):"")+(now?' <span class="pill">sekarang</span>':'')+'<span class="sub">'+q[2]+' jam</span></summary><div class="body"><p class="note"><b>Pakan:</b> '+q[3]+(q[4]?", "+q[4]+" g/ekor":", takaran mengikuti Catat")+(q[5]?'<br><b>Vaksin / medikasi:</b> '+q[5]:'')+'<br><b>Cara:</b> '+q[6]+'</p><button class="btn small" data-act="sopDone" data-id="'+key+'">'+(done?"Batalkan tanda selesai":"Tandai selesai")+'</button></div></details>'});
+  return h+'<div class="card"><h3>Aturan harian</h3><ul class="note ul"><li>Intensitas cahaya sekitar 30 lux, merata. Pakai timer, kabel dan lampu tahan air.</li><li>Air selalu tersedia, pH 5-7. Minum turun sering jadi tanda awal sakit.</li><li>Antibiotik hanya bila ada diagnosis dokter hewan, jangan rutin, dan patuhi masa henti.</li><li>Ivermectin dan obat cacing: tanyakan keamanan untuk ayam bertelur.</li></ul></div>';
+}
 /* ================= LAINNYA ================= */
 function viewMore(){
   var s=ui.moreSub;
+  if(s==="sop")return back()+viewSop();
+  if(s==="uang")return back()+viewUang();
+  if(s==="sakit")return back()+viewSakit();
   if(s==="pakan")return back()+viewPakan();
   if(s==="racik")return back()+viewRacik();
   if(s==="ayam")return back()+viewAyam();
   if(s==="kelompok")return back()+viewKelompok();
   if(s==="data")return back()+viewData();
-  var items=[["pakan","Pakan dan stok","Stok, kebutuhan 16 minggu, jadwal beli, harga bahan"],["racik","Racikan pakan","Atur persen bahan tiap fase, cek protein, lemak, serat, kalsium, fosfor, cari racikan termurah"],["ayam","Seleksi ayam bernomor","Skor afkir dan rasio jantan:betina"],["kelompok","Kelompok ayam","Jumlah, tanggal menetas, sumber takaran, bobot acuan"],["data","Google dan data","Sinkron Google Sheet dan Drive, cadangan, pulihkan"]];
+  var items=[["sop","SOP layer dan lampu","Panduan DOC sampai afkir, jadwal lampu, biaya listrik"],["uang","Catatan keuangan","Belanja pakan, obat, vaksin; anggaran per periode gajian; perkiraan belanja bulan depan"],["sakit","Ayam sakit dan mati","Panduan gejala, vitamin dan obat, kalkulator dosis dari label, pakan otomatis turun saat ada yang mati"],["pakan","Pakan dan stok","Stok, kebutuhan 16 minggu, jadwal beli, harga bahan"],["racik","Racikan pakan","Atur persen bahan tiap fase, cek protein, lemak, serat, kalsium, fosfor, cari racikan termurah"],["ayam","Seleksi ayam bernomor","Skor afkir dan rasio jantan:betina"],["kelompok","Kelompok ayam","Jumlah, tanggal menetas, sumber takaran, bobot acuan"],["data","Google dan data","Sinkron Google Sheet dan Drive, cadangan, pulihkan"]];
   return'<h2>Lainnya</h2>'+items.map(function(i){return'<button class="menuitem" data-go="more|'+i[0]+'"><b>'+i[1]+'</b><span class="note">'+i[2]+'</span></button>'}).join("")+'<p class="note" style="margin-top:12px">'+FARM+'. Semua angka perkiraan dari panduan. Vaksin dan obat wajib dikonfirmasi ke dokter hewan.</p>';
 }
 function back(){return'<button class="btn small" data-go="more|">&lsaquo; Lainnya</button>'}
@@ -947,6 +1122,7 @@ function viewPakan(){
   if(sn&&shown.length)h+='<table class="mix" style="margin-top:10px"><tr><th>Bahan</th><th>Perkiraan sisa</th></tr>'+shown.map(function(k){return'<tr><td>'+esc(state.ing[k].n)+'</td><td class="'+(sn[k]<0?"neg":"")+'">'+fmt(sn[k],1)+' kg</td></tr>'}).join("")+'</table>';
   else h+='<div class="warnbox" style="margin-top:10px">Isi stok bahan untuk melihat perkiraan sisa.</div>';
   h+='</div><div class="card"><h3>Harga bahan (Rp/kg)</h3><p class="note">Asumsi awal, ganti dengan harga beli Anda. Dipakai untuk harga racikan dan biaya pakan.</p><div class="grid g2">'+Object.keys(state.ing).map(function(k){return field('data-ing="'+k+'"',esc(state.ing[k].n),state.ing[k].h)}).join("")+'</div></div>';
+  h+='<details class="sec"><summary class="plain">Kandungan bahan (samakan dengan label karung)</summary><div class="body">'+MIX_KEYS.map(function(k){return'<h3 style="margin:12px 0 6px">'+esc(state.ing[k].n)+'</h3><div class="grid g3">'+[["pk","Protein %"],["lk","Lemak %"],["sk","Serat %"],["ca","Kalsium %"],["p","Fosfor %"],["me","EM kkal/kg"]].map(function(f){return field('data-nut="'+k+'|'+f[0]+'"',f[1],state.ing[k][f[0]])}).join("")+'</div>'}).join("")+'</div></details>';
   var rows=projectNeeds(16),run={};
   h+='<div class="card"><h3>Kebutuhan 16 minggu ke depan</h3><p class="note">Dari semua kelompok, umur berjalan, takaran terkoreksi, dan racikan tiap fase. Merah: minggu pertama stok habis.</p><div class="scroll"><table class="t"><tr><th>Mulai</th><th>Pakan kg/hari</th>'+ak.map(function(k){return'<th>'+esc(state.ing[k].n)+' kg/mgg</th>'}).join("")+'</tr>';
   rows.forEach(function(r){h+='<tr><td>'+dmy(r.ws).slice(0,5)+'</td><td>'+fmt(r.perDay,1)+'</td>'+ak.map(function(k){var i=MIX_KEYS.indexOf(k),over=sn&&stockSet(k)&&!run[k]&&r.cum[i]>Math.max(0,sn[k]);if(over)run[k]=1;return'<td'+(over?' class="hot"':"")+'>'+fmt(r.kg[i],1)+'</td>'}).join("")+'</tr>'});
@@ -972,11 +1148,11 @@ function rcOutHTML(){
   h+='<table class="mix"><tr><th>Zat</th><th>Hitungan</th><th>Acuan</th><th>Status</th></tr>';
   rows.forEach(function(r){var cls=r.s==="ok"?"pos":r.s==="near"?"mid":"neg",tx={ok:"sesuai",near:"mendekati",low:"kurang",high:"lebih"}[r.s];h+='<tr><td>'+r.n+'</td><td>'+fmt(r.v,r.d)+'</td><td>'+r.t+'</td><td class="'+cls+'">'+tx+'</td></tr>'});
   h+='<tr><td><b>Harga racikan</b></td><td colspan="3"><b>'+rp(st.h)+'/kg</b></td></tr></table>';
-  if(!isLayer&&p.konsen>0)h+='<div class="warnbox" style="margin-top:10px">Konsentrat 144 berlabel untuk itik petelur dengan kalsium 11-16%. Untuk ayam muda ini membuat kalsium terlalu tinggi dan bisa merusak ginjal. Pakai hanya untuk fase Layer.</div>';
+  if(!isLayer&&p.konsen>0)h+='<div class="warnbox" style="margin-top:10px">CP 124P adalah konsentrat ayam petelur dengan kalsium sekitar 10% atau lebih. Untuk ayam muda ini membuat kalsium terlalu tinggi dan bisa merusak ginjal. Pakai hanya untuk fase Layer.</div>';
   if(rows[5].s==="low")h+='<div class="warnbox" style="margin-top:10px"><b>Energi rendah.</b> Ayam makan banyak tetapi bobot atau telur tidak naik. Naikkan jagung atau tambah sedikit minyak.</div>';
   if(rows[0].s==="low")h+='<div class="warnbox" style="margin-top:10px"><b>Protein kurang.</b> Tambah konsentrat, GF 511, atau bungkil kedelai.</div>';
   if(rows[3].s==="high"&&!isLayer)h+='<div class="warnbox" style="margin-top:10px"><b>Kalsium berlebih</b> untuk fase ini. Kurangi kerang atau tepung batu.</div>';
-  if(!p.gf&&!p.konsen&&!p.premix)h+='<div class="warnbox" style="margin-top:10px">Tidak ada sumber vitamin dan mineral (GF 511, konsentrat, atau premiks). Ayam bisa kekurangan vitamin.</div>';
+  if(!p.gf&&!p.konsen&&!p.premix&&!p.p31&&!p.parl1&&!p.parg&&!p.burasT&&!p.burasR)h+='<div class="warnbox" style="margin-top:10px">Tidak ada sumber vitamin dan mineral (GF 511, konsentrat, atau premiks). Ayam bisa kekurangan vitamin.</div>';
   var old=statsOfPct(RACIK_OLD[ph]),dif=st.h-old.h,inPh=activeCohorts().filter(function(c){return phaseAt(c,todayISO())===ph}),kg=sum(inPh.map(function(c){return targetG(c,todayISO())}))/1000;
   h+='<p class="note" style="margin-top:10px">Resep lama (pur GF 511): '+rp(old.h)+'/kg. Racikan ini '+(dif<=0?'lebih murah ':'lebih mahal ')+rp(Math.abs(dif))+'/kg ('+fmt(Math.abs(dif)/old.h*100,1)+'%).'+(inPh.length?' Target pakan hari ini untuk kelompok fase ini '+fmt(kg,2)+' kg, sekitar '+rp(kg*st.h)+' per hari.':'')+' Harga bahan masih asumsi: ganti di Pakan dan stok.</p>';
   return h;
@@ -987,7 +1163,8 @@ function viewRacik(){
   var h='<h2>Racikan pakan per fase</h2><div class="card">'+selectH('data-rc="phase"',"Fase",PHASES,ph)+
     '<p class="note" style="margin-top:8px">'+(inPh.length?'Sekarang dipakai: '+inPh.map(function(c){return esc(c.name)}).join(", ")+'.':'Belum ada kelompok di fase ini hari ini.')+' Ubah persen bahan, kandungan zat langsung dihitung. Perubahan tersimpan otomatis dan dipakai di Catat, stok, dan biaya.</p><div class="grid g2">'+
     MIX_KEYS.map(function(k){return field('data-rcp="'+k+'"',esc(state.ing[k].n)+" (%)",p[k]||"",{ph:"0"})}).join("")+'</div><div id="rcOut" style="margin-top:10px">'+rcOutHTML()+'</div></div>';
-  h+='<div class="card"><h3>Contoh dan rekomendasi</h3><div class="grid"><button class="btn primary" data-act="rcPreset" data-id="hemat">Rekomendasi hemat untuk '+ph+'</button><button class="btn" data-act="rcPreset" data-id="lama">Resep lama (pur GF 511)</button><button class="btn" data-act="rcPreset" data-id="img2">Gambar 2: konsentrat 144 25%, jagung 50%, dedak 25%</button><button class="btn" data-act="rcPreset" data-id="img1">Gambar 1: Hydra layer (jagung, dedak, SBM, minyak, MCP, menir)</button></div><p class="note" style="margin-top:8px">Gambar 2 dan 1 hanya cocok untuk fase Layer. Kandungan konsentrat 144 diambil dari label karung (protein min 36%, lemak min 2%, serat maks 8%, Ca 11-16%, P 1,2-1,8%). Energi konsentrat dan semua harga adalah perkiraan.</p></div>';
+  h+='<details class="sec"><summary class="plain">Perlu minyak, premiks, mineral?</summary><div class="body"><ul class="note ul"><li><b>Minyak</b> hanya salah satu sumber energi, tidak wajib. Pakai 1-2% (maksimal 3%) bila EM berstatus kurang, misalnya jagung sedikit atau dedak banyak. Pakai minyak baru, bukan jelantah, campur harian.</li><li><b>Premiks (Top Mix)</b>: konsentrat dan pakan komplit umumnya sudah berisi vitamin dan mineral. Tambahkan hanya bila porsi konsentrat dikurangi, sesuai dosis kemasan.</li><li><b>Mineral</b>: untuk tambahan kalsium, kerang halus lebih jelas kadarnya. Jangan menumpuk beberapa produk mineral.</li><li>Pakan komplit (P3-1, PAR) diberikan tanpa campuran.</li></ul></div></details>';
+  h+='<div class="card"><h3>Contoh dan rekomendasi</h3><div class="grid"><button class="btn primary" data-act="rcPreset" data-id="hemat">Rekomendasi hemat untuk '+ph+'</button><button class="btn" data-act="rcPreset" data-id="lama">Resep lama (pur GF 511)</button><button class="btn" data-act="rcPreset" data-id="cp">CP 124P 35%, jagung 50%, dedak 15%</button><button class="btn" data-act="rcPreset" data-id="p31">Jagung susah: P3-1 100%</button><button class="btn" data-act="rcPreset" data-id="bt">Layer hemat: Buras Ca tinggi 90% + CP 124P 10%</button><button class="btn" data-act="rcPreset" data-id="br">Layer hemat: Buras Ca rendah 83% + CP 124P 14% + kerang 3%</button><button class="btn" data-act="rcPreset" data-id="parl1">Pabrikan layer: PAR L1 100%</button><button class="btn" data-act="rcPreset" data-id="parg">Pabrikan muda: PAR G 100%</button><button class="btn" data-act="rcPreset" data-id="img1">Gambar 1: Hydra layer (jagung, dedak, SBM, minyak, MCP, menir)</button></div><p class="note" style="margin-top:8px">CP 124P, P3-1, PAR L1 dan Gambar 1 hanya untuk fase Layer. Angka CP 124P dari daftar penjual pakan (protein 30-32%, Ca min 10%), bukan dari label karung Anda. PAR G, Mineral Feed, energi CP 124P dan semua harga adalah perkiraan. Cocokkan dengan label di Pakan dan stok.</p></div>';
   h+='<div class="card"><h3>Cari racikan termurah</h3><p class="note">Pilih bahan yang Anda punya atau mau beli. Aplikasi mencari kombinasi termurah yang memenuhi protein, kalsium, energi, lemak, serat, dan fosfor fase '+ph+', memakai harga di Pakan dan stok. Premiks dan garam otomatis 0,5% dan 0,3% bila dipilih.</p><div class="pchips">'+
     MIX_KEYS.map(function(k){var on=rc.auto.indexOf(k)>=0;return'<button type="button" class="pchip'+(on?" on":"")+'" data-rauto="'+k+'" aria-pressed="'+on+'">'+esc(state.ing[k].n)+'</button>'}).join("")+'</div><button class="btn primary" style="width:100%;margin-top:10px" data-act="rcAuto">Cari dan terapkan</button>'+(rc.msg?'<div class="note" style="margin-top:8px">'+esc(rc.msg)+'</div>':'')+'</div>';
   var A=rc.a,B=rc.b===rc.a?"nasi":rc.b,step=rc.step,ns=NUTR[ph],st=statsOfPct(p);
@@ -1007,6 +1184,229 @@ function viewRacik(){
   h+='<p class="note">Nilai bahan dari label, panduan, dan perkiraan umum. Nasi karak, minyak sawit, dan energi konsentrat adalah perkiraan; ganti di Pakan dan stok bila punya data lab. Hasil hitungan hanya mendekati. Pakai pakan baru bertahap 5-7 hari.</p>';
   return h;
 }
+/* ================= KEUANGAN ================= */
+var KAT=["Pakan","Obat","Vaksin","Vitamin","DOC / bibit","Peralatan","Listrik / tenaga","Lainnya"];
+var SAT=["sak","kemasan","botol","sachet","kg","pcs"];
+var BSAT=["kg","g","L","ml","pcs"];
+function dimo(y,m){return new Date(y,m+1,0).getDate()}
+function mkDate(y,m,g){while(m<0){m+=12;y--}while(m>11){m-=12;y++}return isoOf(new Date(y,m,Math.min(g,dimo(y,m)),12))}
+function gajian(){var g=Math.round(num(state.keu.gajian)||30);return Math.min(31,Math.max(1,g))}
+function perStartOf(date){var d=parseISO(date),g=gajian(),y=d.getFullYear(),m=d.getMonth();return d.getDate()>=Math.min(g,dimo(y,m))?mkDate(y,m,g):mkDate(y,m-1,g)}
+function perShift(start,n){var d=parseISO(start);return mkDate(d.getFullYear(),d.getMonth()+n,gajian())}
+function buyTotal(b){return(num(b.harga)||0)*(num(b.qty)||0)}
+function buyKg(b){var w=num(b.berat),q=num(b.qty)||0;if(w===null)return null;if(b.bsat==="kg")return w*q;if(b.bsat==="g")return w*q/1000;return null}
+function buyPerKg(b){var k=buyKg(b);return k>0?buyTotal(b)/k:null}
+function buysIn(s){var e=perShift(s,1);return state.buys.filter(function(b){return b.date>=s&&b.date<e})}
+function sumKat(list){var o={};KAT.forEach(function(k){o[k]=0});list.forEach(function(b){o[b.kat]=(o[b.kat]||0)+buyTotal(b)});return o}
+function allocs(b){var as=activeCohorts();if(b.c&&b.c!=="ALL")return[{c:cohortBy(b.c),s:1}];var t=sum(as.map(function(c){return c.n}))||1;return as.map(function(c){return{c:c,s:c.n/t}})}
+function needRange(days){
+  var t=todayISO(),tot=MIX_KEYS.map(function(){return 0}),hid={},cost=0;activeCohorts().forEach(function(c){hid[c.key]=curHidup(c)});
+  for(var d=0;d<days;d++){var day=addDays(t,d);activeCohorts().forEach(function(c){var g=hid[c.key]*gPerBird(c,day),mix=mixAt(c,day);for(var i=0;i<tot.length;i++)tot[i]+=g*mix[i]})}
+  tot=tot.map(function(x,i){x=x/1000;cost+=x*state.ing[MIX_KEYS[i]].h;return x});return{kg:tot,cost:cost};
+}
+function avgNonFeed(){var s=perStartOf(todayISO()),v=[];for(var i=1;i<=3;i++){var l=buysIn(perShift(s,-i)).filter(function(b){return b.kat!=="Pakan"});if(l.length)v.push(sum(l.map(buyTotal)))}return v.length?sum(v)/v.length:0}
+function forecastBelanja(){
+  var fc=needRange(30),sn=stockNow(),net=0,rows=[];
+  MIX_KEYS.forEach(function(k,i){var need=fc.kg[i];if(need<0.05)return;var have=sn&&stockSet(k)?Math.max(0,sn[k]):0,buy=Math.max(0,need-have);net+=buy*state.ing[k].h;rows.push({k:k,need:need,have:have,buy:buy})});
+  var nf=avgNonFeed(),sub=net+nf;return{rows:rows,feedAll:fc.cost,feedNet:net,nonfeed:nf,buffer:sub*.1,total:sub*1.1};
+}
+function barHTML(r){var p=Math.min(100,Math.round(r*100)),col=r>=1?"var(--bad)":r>=.8?"var(--yellow)":"var(--leaf)";return'<div style="background:var(--line);border-radius:999px;height:10px;overflow:hidden"><div style="width:'+p+'%;height:100%;background:'+col+'"></div></div>'}
+function uangHomeCard(){
+  var s=perStartOf(todayISO()),e=addDays(perShift(s,1),-1),tot=sum(buysIn(s).map(buyTotal)),bud=num(state.keu.budget)||0;
+  return'<div class="card"><h3>Keuangan '+dmy(s).slice(0,5)+' - '+dmy(e).slice(0,5)+'</h3><p style="margin:6px 0"><b>'+rp(tot)+'</b>'+(bud?' dari anggaran '+rp(bud)+' ('+fmt(tot/bud*100,0)+'%)':' (anggaran belum diisi)')+'</p>'+(bud?barHTML(tot/bud):'')+'<button class="btn small" style="margin-top:8px" data-go="more|uang">Buka catatan keuangan</button></div>';
+}
+function uangAlerts(out){
+  var t=todayISO(),s=perStartOf(t),list=buysIn(s),tot=sum(list.map(buyTotal)),bud=num(state.keu.budget)||0,pk=num(state.keu.bPakan)||0;
+  if(bud>0){var r=tot/bud;if(r>=1)out.push({lv:"bad",t:"Pengeluaran melebihi anggaran periode",d:"Terpakai "+rp(tot)+" dari anggaran "+rp(bud)+". Tunda pembelian yang belum perlu.",tab:"more",sub:"uang"});else if(r>=.8)out.push({lv:"warn",t:"Anggaran periode terpakai "+fmt(r*100,0)+"%",d:"Sisa "+rp(bud-tot)+" sampai "+dmy(addDays(perShift(s,1),-1))+".",tab:"more",sub:"uang"})}
+  if(pk>0&&sumKat(list).Pakan>pk)out.push({lv:"warn",t:"Belanja pakan melebihi anggaran pakan",d:"Pakan "+rp(sumKat(list).Pakan)+" dari "+rp(pk)+".",tab:"more",sub:"uang"});
+  if(diffDays(t,s)<=3&&!list.some(function(b){return b.kat==="Pakan"}))out.push({lv:"info",t:"Waktunya belanja bulanan",d:"Periode baru mulai "+dmy(s)+". Lihat perkiraan kebutuhan pakan dan anggaran di Keuangan.",tab:"more",sub:"uang"});
+  activeCohorts().forEach(function(c){var r=getRec(c.key,t),r2=getRec(c.key,addDays(t,-1)),sk=hasValue(r.sakit)?num(r.sakit)||0:num(r2.sakit)||0;
+    if(sk>0)out.push({lv:"warn",t:c.name+": "+sk+" ekor sakit",d:"Pisahkan ayam sakit, lalu buka Kenapa sakitnya? untuk rekomendasi penanganan.",tab:"more",sub:"sakit",ck:c.key})});
+}
+function buyDraft(){return draft.buy||(draft.buy={date:todayISO(),kat:"Pakan",nama:"",c:"ALL",harga:"",qty:"1",sat:"sak",berat:"50",bsat:"kg",bahan:"",upd:true,stok:true,cat:""})}
+function refreshBuy(){
+  var el=$("byTot");if(!el)return;var b=buyDraft(),tot=buyTotal(b),kg=buyKg(b),pk=buyPerKg(b),h='Total <b>'+rp(tot)+'</b>';
+  if(kg>0){h+=' · '+fmt(kg,1)+' kg · <b>'+rp(pk)+'/kg</b>';var dk=sum(needRange(1).kg);if(b.kat==="Pakan"&&dk>0)h+='<br>Cukup sekitar <b>'+fmt(kg/dk,0)+' hari</b> pada pemakaian sekarang ('+fmt(dk,1)+' kg/hari semua bahan)'}
+  el.innerHTML=h;
+}
+function cycleStats(){
+  var ph={},co={},tot=0;
+  state.buys.forEach(function(b){var T=buyTotal(b);tot+=T;allocs(b).forEach(function(a){var v=T*a.s,age=ageW(a.c,b.date),p=(b.kat==="DOC / bibit"||age<0)?"Persiapan / DOC":phaseOf(age);ph[p]=(ph[p]||0)+v;var o=co[a.c.key]||(co[a.c.key]={tot:0});o.tot+=v})});
+  return{ph:ph,co:co,tot:tot};
+}
+function viewUang(){
+  var t=todayISO(),s=ui.perStart||perStartOf(t),e=addDays(perShift(s,1),-1),len=diffDays(addDays(e,1),s),days=t>e?len:(t<s?0:diffDays(t,s)+1),k=state.keu;
+  var list=buysIn(s).slice().sort(function(a,b){return a.date<b.date?1:-1}),tot=sum(list.map(buyTotal)),K=sumKat(list),bud=num(k.budget)||0,pk=num(k.bPakan)||0;
+  var hid=sum(activeCohorts().map(curHidup));
+  var h='<h2>Catatan keuangan</h2><div class="datebar"><button class="btn" data-act="perNav" data-v="-1" aria-label="Periode sebelumnya">&lsaquo;</button><div class="grow" style="text-align:center"><b>'+dmy(s)+' - '+dmy(e)+'</b><div class="note">'+(s===perStartOf(t)?"periode berjalan":"periode lain")+' (gajian tgl '+gajian()+')</div></div><button class="btn" data-act="perNav" data-v="1" aria-label="Periode berikutnya">&rsaquo;</button><button class="btn" data-act="perNav" data-v="0">Kini</button></div>';
+  h+='<div class="card"><h3>Ringkasan periode</h3><p style="margin:6px 0;font-size:22px"><b>'+rp(tot)+'</b></p>';
+  if(bud){h+=barHTML(tot/bud)+'<p class="note" style="margin-top:6px">Anggaran '+rp(bud)+': '+(tot<=bud?'sisa <b>'+rp(bud-tot)+'</b>':'<b class="neg">lebih '+rp(tot-bud)+'</b>')+(t>=s&&t<=e&&tot<bud?', '+(diffDays(e,t)+1)+' hari lagi':'')+'.</p>'}
+  else h+='<p class="note">Isi anggaran di bagian Pengaturan bawah agar ada pengingat.</p>';
+  if(pk)h+='<p class="note">Anggaran pakan '+rp(pk)+': terpakai '+rp(K.Pakan)+' ('+fmt(K.Pakan/pk*100,0)+'%).</p>';
+  h+='<table class="mix"><tr><th>Kategori</th><th>Biaya</th><th>%</th></tr>'+KAT.filter(function(x){return K[x]>0}).map(function(x){return'<tr><td>'+x+'</td><td>'+rp(K[x])+'</td><td>'+fmt(tot?K[x]/tot*100:0,0)+'%</td></tr>'}).join("")+(tot?'':'<tr><td colspan="3" class="l">Belum ada pembelian di periode ini.</td></tr>')+'</table>';
+  if(days>0&&hid>0&&tot>0)h+='<p class="note">Rata-rata <b>'+rp(tot/days/hid)+'</b> per ekor per hari ('+days+' hari, '+fmt(hid,0)+' ekor).</p>';
+  h+='</div>';
+  var fc=forecastBelanja();
+  h+='<div class="card"><h3>Perkiraan belanja 30 hari ke depan</h3><p class="note">Dari jumlah ayam hidup sekarang (otomatis turun bila ada yang mati), umur, takaran terkoreksi, racikan tiap fase, dan stok yang Anda isi.</p>';
+  if(fc.rows.length)h+='<div class="scroll"><table class="t"><tr><th>Bahan</th><th>Butuh kg</th><th>Stok kg</th><th>Beli kg</th></tr>'+fc.rows.map(function(r){return'<tr><td>'+esc(state.ing[r.k].n)+'</td><td>'+fmt(r.need,0)+'</td><td>'+fmt(r.have,0)+'</td><td><b>'+fmt(Math.ceil(r.buy),0)+'</b></td></tr>'}).join("")+'</table></div>';
+  h+='<table class="mix" style="margin-top:8px"><tr><td>Bahan pakan yang perlu dibeli</td><td>'+rp(fc.feedNet)+'</td></tr><tr><td>Obat, vaksin, vitamin, lain (rata-rata 3 periode lalu)</td><td>'+rp(fc.nonfeed)+'</td></tr><tr><td>Cadangan 10%</td><td>'+rp(fc.buffer)+'</td></tr><tr><td><b>Saran anggaran</b></td><td><b>'+rp(fc.total)+'</b></td></tr></table><button class="btn small" style="margin-top:8px" data-act="setBudget" data-v="'+Math.round(fc.total/10000)*10000+'" data-p="'+Math.round(fc.feedNet*1.05/10000)*10000+'">Pakai sebagai anggaran periode ini</button><p class="note">Harga bahan memakai harga terakhir (otomatis ikut pembelian yang Anda catat). Cek stok fisik sebelum belanja.</p></div>';
+  var b=buyDraft(),hc=activeCohorts();
+  h+='<div class="card"><h3>Tambah pembelian</h3><div class="grid g2">'+field('data-by="date"',"Tanggal beli",b.date,{type:"date"})+selectH('data-by="kat"',"Kategori",KAT,b.kat)+
+    '<div style="grid-column:1/-1">'+field('data-by="nama"',"Merek / nama barang",b.nama,{type:"text",ph:"mis. HI-PRO-VITE 144, Levamid"})+'</div>'+
+    selectH('data-by="c"',"Untuk kelompok",[["ALL","Semua kelompok"]].concat(hc.map(function(c){return[c.key,c.name]})),b.c)+field('data-by="harga"',"Harga per satuan (Rp)",b.harga)+
+    field('data-by="qty"',"Jumlah dibeli",b.qty)+selectH('data-by="sat"',"Satuan",SAT,b.sat)+field('data-by="berat"',"Berat / isi per satuan",b.berat)+selectH('data-by="bsat"',"Satuan berat",BSAT,b.bsat)+'</div>';
+  if(b.kat==="Pakan")h+='<div class="grid" style="margin-top:10px">'+selectH('data-by="bahan"',"Bahan di racikan (agar harga dan stok ikut)",[["","- tidak dikaitkan -"]].concat(MIX_KEYS.map(function(x){return[x,state.ing[x].n]})),b.bahan)+
+    '<label class="tog"><input type="checkbox" data-by="upd" '+(b.upd?"checked":"")+'><span>Perbarui harga bahan (Rp/kg) di racikan</span></label><label class="tog"><input type="checkbox" data-by="stok" '+(b.stok?"checked":"")+'><span>Tambahkan ke stok</span></label></div>';
+  h+='<div style="margin-top:10px">'+field('data-by="cat"',"Catatan",b.cat,{type:"text"})+'</div><div class="note" id="byTot" style="margin-top:8px"></div><button class="btn primary" style="width:100%;margin-top:10px" data-act="saveBuy">Simpan pembelian</button></div>';
+  h+='<div class="card"><h3>Pembelian periode ini</h3>';
+  if(!list.length)h+='<div class="empty">Belum ada.</div>';
+  else{h+='<div class="list">'+list.map(function(x){var i=state.buys.indexOf(x),pkg=buyPerKg(x);return'<div class="row"><div class="grow"><b>'+esc(x.nama)+' <span class="pill">'+esc(x.kat)+'</span></b><span class="note">'+dmy(x.date)+' · '+fmt(x.qty,x.qty%1?1:0)+' '+esc(x.sat)+' x '+rp(x.harga)+(x.berat?' · '+fmt(x.berat,x.berat%1?1:0)+' '+esc(x.bsat)+'/'+esc(x.sat):'')+(pkg?' · '+rp(pkg)+'/kg':'')+' · '+(x.c==="ALL"?"Semua":esc(cohortBy(x.c).name))+(x.cat?' · '+esc(x.cat):'')+'</span></div><div style="text-align:right"><b>'+rp(buyTotal(x))+'</b><br><button class="btn small danger" data-act="delBuy" data-i="'+i+'">Hapus</button></div></div>'}).join("")+'</div>'}
+  h+='</div>';
+  var grp={};state.buys.forEach(function(x){var key=x.kat+"|"+x.nama.toLowerCase();(grp[key]=grp[key]||[]).push(x)});
+  var hist=Object.keys(grp).map(function(key){var a=grp[key].slice().sort(function(p,q){return p.date<q.date?-1:1}),l=a[a.length-1],pv=a[a.length-2],u=function(x){return buyPerKg(x)||num(x.harga)||0},lab=buyPerKg(l)?"/kg":"/"+l.sat;return{n:l.nama,u:u(l),lab:lab,ch:pv&&u(pv)>0?(u(l)-u(pv))/u(pv)*100:null,cnt:a.length,date:l.date}}).sort(function(p,q){return p.date<q.date?1:-1});
+  if(hist.length)h+='<div class="card"><h3>Riwayat harga</h3><table class="mix"><tr><th>Barang</th><th>Harga terakhir</th><th>Perubahan</th></tr>'+hist.map(function(x){return'<tr><td>'+esc(x.n)+'<br><span class="note">'+x.cnt+'x, '+dmy(x.date)+'</span></td><td>'+rp(x.u)+x.lab+'</td><td class="'+(x.ch>0?"neg":x.ch<0?"pos":"")+'">'+(x.ch===null?"-":(x.ch>0?"+":"")+fmt(x.ch,1)+"%")+'</td></tr>'}).join("")+'</table><p class="note">Merah = harga naik dari pembelian sebelumnya. Bandingkan merek untuk menekan biaya.</p></div>';
+  var cy=cycleStats(),eggs=0;for(var dk in state.daily)eggs+=num(state.daily[dk].telur)||0;
+  h+='<div class="card"><h3>Biaya siklus (DOC sampai sekarang)</h3>';
+  if(!cy.tot)h+='<div class="empty">Catat pembelian dulu (termasuk DOC dan peralatan bila ada).</div>';
+  else{h+='<p style="margin:6px 0"><b>'+rp(cy.tot)+'</b> total'+(eggs>0?' · '+fmt(eggs,0)+' telur · '+rp(cy.tot/eggs)+' per butir':'')+'</p><table class="mix"><tr><th>Masa ayam</th><th>Biaya</th><th>%</th></tr>'+["Persiapan / DOC"].concat(PHASES).filter(function(p){return cy.ph[p]>0}).map(function(p){return'<tr><td>'+p+'</td><td>'+rp(cy.ph[p])+'</td><td>'+fmt(cy.ph[p]/cy.tot*100,0)+'%</td></tr>'}).join("")+'</table>'+
+    '<table class="mix" style="margin-top:10px"><tr><th>Kelompok</th><th>Biaya</th><th>Per ekor</th></tr>'+state.cohorts.filter(function(c){return cy.co[c.key]}).map(function(c){return'<tr><td>'+esc(c.name)+'</td><td>'+rp(cy.co[c.key].tot)+'</td><td>'+rp(cy.co[c.key].tot/Math.max(1,c.n))+'</td></tr>'}).join("")+'</table><p class="note">Pembelian "Semua kelompok" dibagi menurut jumlah ayam. Masa ayam dihitung dari umur kelompok saat tanggal beli. Dari angka ini terlihat fase mana yang paling mahal dan berapa modal per ekor sampai afkir.</p>'}
+  h+='</div><div class="card"><h3>Pengaturan</h3><div class="grid g2">'+field('data-keu="gajian"',"Tanggal gajian (periode mulai)",k.gajian)+field('data-keu="budget"',"Anggaran per periode (Rp)",k.budget)+field('data-keu="bPakan"',"Anggaran pakan (Rp)",k.bPakan)+'</div><p class="note">Periode berjalan dari tanggal gajian sampai sehari sebelum gajian berikutnya. Bila tanggal tidak ada di bulan itu (mis. 30 Februari), dipakai hari terakhir bulan.</p></div>';
+  return h;
+}
+/* ================= AYAM SAKIT / MATI ================= */
+var GEJALA=[
+ {key:"napas",n:"Bersin, ngorok, ingus, napas berbunyi",k:"CRD, korisa, atau flu ringan. Bila disertai lesu dan mencret hijau, curigai ND.",l:["Pisahkan ayam yang bersuara ke kandang karantina","Kurangi debu dan amonia: ganti litter basah, perbaiki ventilasi, hindari angin langsung malam hari","Pastikan air bersih, beri vitamin dan elektrolit 3-5 hari","Bila menetap lebih dari 2-3 hari atau menular, minta dokter hewan memastikan penyebab"],o:"Antibiotik hanya atas saran dokter hewan. Tabel Medion Anda memuat golongan I-V untuk CRD dan korisa yang dirolling. Doxyvet berlabel CRD dan wajib resep.",m:"Napas megap, banyak ayam tertular, atau ada yang mati."},
+ {key:"mencret",n:"Mencret (putih kapur, hijau, berdarah, berbusa)",k:"Putih kapur: pullorum. Hijau: ND atau kolera. Berdarah: koksidiosis. Berbusa cokelat: gangguan pakan atau bakteri.",l:["Ganti litter dan jaga tetap kering","Beri elektrolit agar tidak dehidrasi","Hentikan sementara sayur basah, azolla, atau nasi; periksa pakan berbau atau berjamur","Catat warna kotoran dan foto untuk dokter hewan"],o:"Mencret berdarah atau putih kapur perlu obat spesifik (antikoksi atau antibiotik) yang ditentukan dokter hewan. Jangan menebak obat.",m:"Berdarah, hijau disertai lesu, atau banyak ayam sekaligus."},
+ {key:"lesu",n:"Lesu, bulu mengembang, tidak mau makan, jengger pucat atau biru",k:"Banyak kemungkinan: infeksi, cacing, stres panas, kekurangan nutrisi.",l:["Pisahkan dan hangatkan di tempat teduh","Beri air gula atau elektrolit, vitamin","Cek suhu, air, pakan, dan kotoran ayam lain","Pantau 24 jam; bila memburuk hubungi dokter hewan"],o:"Obat menunggu diagnosis. Hindari memberi beberapa obat sekaligus.",m:"Tidak membaik dalam 24 jam atau menyebar."},
+ {key:"kurus",n:"Kurus, bulu kusam, makan banyak tetapi bobot tidak naik",k:"Cacingan, energi pakan kurang, atau koksidiosis kronis.",l:["Timbang di menu Bobot dan lihat diagnosis","Cek racikan (energi) di menu Racikan pakan","Periksa kotoran: ada cacing atau berlendir","Rapikan kepadatan dan kebersihan tempat pakan"],o:"Levamid milik Anda berlabel cacing pita dan harus dengan resep dokter hewan. Hitung kebutuhan dari dosis label di kalkulator, beri saat ayam lain sehat, ulang sesuai saran dokter hewan, dan perhatikan masa henti.",m:"Kurus parah atau kotoran berdarah."},
+ {key:"wajah",n:"Wajah atau mata bengkak, ingus kental berbau busuk",k:"Korisa (snot).",l:["Isolasi segera karena sangat menular","Bersihkan hidung dan mata dengan kapas bersih","Beri vitamin, terutama A, dan pakan lunak","Desinfeksi tempat minum"],o:"Tabel Medion untuk korisa memuat golongan I-V; pilihan lewat dokter hewan.",m:"Bengkak parah atau ayam tidak bisa makan."},
+ {key:"saraf",n:"Kepala miring, leher terpuntir, lumpuh, gemetar",k:"ND atau gangguan saraf lain. Tidak ada obat untuk virus.",l:["Isolasi ketat dan batasi keluar masuk kandang","Cuci tangan dan ganti alas kaki (biosekuriti)","Jangan memvaksin ayam yang sedang sakit","Kubur atau bakar bangkai, jangan dibuang sembarangan"],o:"Tidak ada antibiotik untuk ND. Dukungan vitamin hanya meringankan.",m:"Hubungi dokter hewan atau Puskeswan segera, apalagi bila banyak ayam kena."},
+ {key:"panas",n:"Megap-megap, sayap terbuka, minum banyak",k:"Stres panas.",l:["Beri air dingin dan teduh","Vitamin C dan elektrolit di air minum","Geser pakan lebih banyak ke sore","Perbaiki ventilasi dan kurangi kepadatan"],o:"Biasanya tidak perlu obat.",m:"Ada yang mati mendadak."},
+ {key:"telur",n:"Telur turun, kulit tipis, telur kecil atau pucat (layer)",k:"Kalsium kurang, stres, air kurang, atau ND/IB.",l:["Cek kalsium racikan di menu Racikan pakan","Pastikan air tidak putus dan kandang tenang","Periksa jadwal vaksin ND-IB di menu Sehat"],o:"Tambah kalsium (kerang halus) bila racikan rendah.",m:"Produksi turun lebih dari 10 poin dalam 1-2 hari."},
+ {key:"kaki",n:"Pincang, kaki bengkak",k:"Cedera, bumblefoot, atau Marek.",l:["Pisahkan, periksa telapak kaki","Beri alas lembut dan bersih","Pastikan pakan dan air terjangkau"],o:"Luka bernanah perlu penanganan dokter hewan.",m:"Banyak ayam lumpuh."}];
+function sickBoxHTML(c,date,inView){
+  var r=getRec(c.key,date),m=num(r.mati)||0,sk=num(r.sakit)||0,hid=effHidup(c.key,date),g=gPerBird(c,date),h="",mt=matiTot(c.key);
+  if(m>0)h+='<div class="warnbox" style="margin:8px 0 0"><b>'+fmt(m,0)+' ekor mati.</b> Ayam hidup jadi <b>'+fmt(hid,0)+'</b>. Target pakan otomatis turun '+fmt(m*g,0)+' g menjadi '+fmt(hid*g,0)+' g/hari (hemat sekitar '+rp(m*g/1000*mixStats(mixAt(c,date)).h)+' per hari). Stok, perkiraan belanja, dan anggaran ikut dihitung ulang. Total mati kelompok ini '+fmt(mt,0)+' ekor ('+fmt(mt/Math.max(1,c.n)*100,1)+'%).</div>';
+  else if(mt>0)h+='<div class="note" style="margin-top:8px">Total mati kelompok ini '+fmt(mt,0)+' ekor ('+fmt(mt/Math.max(1,c.n)*100,1)+'%). Jumlah hidup sekarang '+fmt(hid,0)+' ekor, dipakai untuk semua hitungan pakan.</div>';
+  if(sk>0)h+='<div class="warnbox" style="margin:8px 0 0"><b>'+fmt(sk,0)+' ekor sakit.</b> Pisahkan ke kandang karantina, beri air bersih, vitamin dan elektrolit, pantau 24 jam. Ayam sakit makan lebih sedikit: cek sisa pakan.'+(r.sebabTxt?' <b>Dugaan penyebab: '+esc(r.sebabTxt)+'.</b>':'')+(inView?'':' <button class="btn small" data-go="more:'+c.key+'|sakit">Kenapa sakitnya?</button>')+'</div>';
+  return h;
+}
+function doseDraft(){return draft.dose||(draft.dose={prod:"",nama:"",dosis:"",basis:"gl",hari:"3",untuk:"sakit",isi:"",air:""})}
+var BASIS=[["gl","g per liter air minum"],["ml","ml per liter air minum"],["gk","g per kg pakan"],["ge","g per ekor per hari"],["me","ml per ekor per hari"]];
+function doseOut(){
+  var d=doseDraft(),c=curC(),t=todayISO(),r=getRec(c.key,t),hid=effHidup(c.key,t),sk=num(r.sakit)||0,n=d.untuk==="sakit"?sk:d.untuk==="sehat"?Math.max(0,hid-sk):hid;
+  var dosis=num(d.dosis),hari=Math.max(1,num(d.hari)||1),g=gPerBird(c,t);
+  if(!dosis)return'<div class="note">Isi dosis sesuai label kemasan atau resep dokter hewan untuk melihat hitungan.</div>';
+  if(!n)return'<div class="warnbox">Jumlah ayam yang dihitung 0. Isi jumlah sakit di atas, atau pilih seluruh kelompok.</div>';
+  var air=num(d.air)||Math.round(g*2),unit=d.basis==="ml"||d.basis==="me"?"ml":"g",perDay,extra;
+  if(d.basis==="gl"||d.basis==="ml"){var vol=n*air/1000;perDay=dosis*vol;extra='Air minum '+fmt(vol,2)+' liter per hari ('+air+' ml per ekor).'}
+  else if(d.basis==="gk"){var kg=n*g/1000;perDay=dosis*kg;extra='Pakan '+fmt(kg,2)+' kg per hari.'}
+  else{perDay=dosis*n;extra=''}
+  var tot=perDay*hari,isi=num(d.isi),pk=unit==="g"&&isi>0?Math.ceil(tot/isi):null;
+  return'<div class="okbox" style="margin:0">Untuk <b>'+fmt(n,0)+' ekor</b> selama <b>'+hari+' hari</b>: <b>'+fmt(perDay,1)+' '+unit+' per hari</b>, total <b>'+fmt(tot,1)+' '+unit+'</b>.'+(extra?'<br>'+extra:'')+(pk?'<br>Setara sekitar <b>'+pk+' kemasan</b> isi '+isi+' g.':'')+'</div><p class="note" style="margin-top:8px">Ini hanya penskalaan dari dosis yang Anda isi. Dosis harus dari label atau dokter hewan. Larutan dibuat baru tiap hari. Catat pemakaian di Log kesehatan agar masa henti telur dan daging terpantau.</p>';
+}
+var SEBAB=[
+ {id:"penyakit",n:"Penyakit (ada gejala)",d:"Bersin, mencret, lesu, kurus, bengkak, dll"},
+ {id:"patok",n:"Dipatok ayam lain",d:"Ada luka, bulu rontok, darah"},
+ {id:"jatuh",n:"Jatuh atau terbentur",d:"Pincang, sayap turun, tidak bisa berdiri"},
+ {id:"panas",n:"Kepanasan",d:"Megap-megap, sayap terbuka, lemas"},
+ {id:"pakan",n:"Pakan atau air bermasalah",d:"Pakan berjamur, air kotor, ganti pakan mendadak"},
+ {id:"tidaktahu",n:"Tidak tahu penyebabnya",d:"Ayam lesu tanpa sebab yang jelas"}];
+var CEGAH_UMUM=["Jaga kandang kering dan bersih, ganti litter basah","Cuci tangan dan ganti alas kaki sebelum masuk kandang (biosekuriti)","Ikuti jadwal vaksin di menu Sehat","Air minum bersih tiap hari, pakan kering dan tidak berjamur","Jangan campur ayam baru langsung; karantina 2 minggu"];
+var TREAT={
+ patok:{n:"Dipatok ayam lain",k:"Kanibalisme atau mematok bulu: kandang terlalu padat, tempat pakan kurang, pakan kurang protein atau garam, cahaya terlalu terang, bosan.",
+  l:["Pisahkan ayam yang terluka SEKARANG ke kandang karantina agar tidak dipatok lagi","Hentikan darah: tekan dengan kapas bersih 1-2 menit","Bersihkan luka dengan air matang atau antiseptik hewan (mis. povidone iodine) yang diencerkan sesuai label, lalu keringkan","Beri semprot atau oles antiseptik luka berwarna gelap agar warna merahnya tidak memancing patokan","Beri air bersih dengan vitamin dan elektrolit 3-5 hari, letakkan pakan dekat supaya mudah dimakan","Gabungkan kembali setelah luka kering dan menutup"],
+  o:"Luka kecil cukup antiseptik dan vitamin. Antibiotik hanya bila luka bernanah, bengkak, berbau, atau ayam lesu, lewat dokter hewan.",
+  cegah:["Kurangi kepadatan, tambah tempat pakan dan minum agar tidak berebut","Cek protein dan garam pakan di menu Racikan pakan","Beri hijauan atau sayur digantung supaya ayam sibuk","Kurangi cahaya terlalu terang","Pisahkan ayam yang suka mematok","Potong ujung paruh hanya oleh orang berpengalaman atau dokter hewan"],
+  m:"Luka dalam, usus atau isi perut keluar, banyak ayam terluka, atau satu ayam terus mematok."},
+ jatuh:{n:"Jatuh atau terbentur",k:"Cedera: memar, kaki terkilir, sayap patah, atau patah tulang.",
+  l:["Jangan diangkat kasar. Pindahkan perlahan ke kandang kecil, tenang, agak gelap, beralas lembut","Periksa: bisa berdiri? kaki atau sayap bengkak atau menggantung? ada darah?","Letakkan pakan dan air di dekatnya, bantu makan dan minum","Batasi gerak 3-7 hari; memar sering pulih sendiri","Beri vitamin dan elektrolit untuk mengurangi stres"],
+  o:"Memar tidak perlu antibiotik. Patah tulang atau luka terbuka: tanyakan dokter hewan (dibelat atau diafkir).",
+  cegah:["Turunkan atau rapikan tempat bertengger yang terlalu tinggi atau licin","Beri tangga atau papan miring","Jangan mengejar ayam hingga panik","Tutup celah pagar yang bisa menjepit"],
+  m:"Tidak bisa berdiri lebih dari 2 hari, tulang menonjol, perut bengkak, atau sangat lemas."},
+ pakan:{n:"Pakan atau air bermasalah",k:"Pakan berjamur atau basi, air kotor, atau ganti pakan mendadak.",
+  l:["Buang pakan berjamur atau berbau, cuci tempat pakan","Ganti air bersih dan cuci tempat minum","Bila baru ganti pakan, kembali ke campuran lama lalu ganti bertahap 5-7 hari","Beri elektrolit dan vitamin 3 hari","Amati kotoran: mencret berdarah segera ke dokter hewan"],
+  o:"Racun jamur (aflatoksin) tidak ada obatnya, yang penting pencegahan. Obat hanya bila ada infeksi, lewat dokter hewan.",
+  cegah:["Simpan pakan kering, tertutup, pakai yang lama dulu","Beli sebulan sekali sesuai kebutuhan, jangan menumpuk","Tutup dan cuci tempat minum tiap hari"],
+  m:"Banyak ayam lesu atau mati dalam sehari setelah pakan baru."}};
+function rekomData(){
+  var s=draft.sick||{},c=s.cause;if(!c)return null;
+  function pick(key){return GEJALA.filter(function(x){return x.key===key})[0]}
+  if(c==="penyakit"){if(s.gej===null||s.gej===undefined)return null;var g=GEJALA[s.gej];return{n:"Penyakit: "+g.n,k:g.k,l:g.l,o:g.o,m:g.m,cegah:CEGAH_UMUM}}
+  if(c==="panas"){var p=pick("panas");return{n:"Kepanasan",k:p.k,l:p.l,o:p.o,m:p.m,cegah:["Beri peneduh atau isolasi atap, ventilasi lancar","Sediakan air minum dingin dan cukup","Kurangi kepadatan","Pakan lebih banyak di sore hari"]}}
+  if(c==="tidaktahu"){var q=pick("lesu");return{n:"Penyebab belum diketahui",k:q.k,l:q.l,o:q.o,m:q.m,cegah:CEGAH_UMUM}}
+  var t=TREAT[c];return t?{n:t.n,k:t.k,l:t.l,o:t.o,m:t.m,cegah:t.cegah}:null;
+}
+function scrollRekom(){var el=$("rekom");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth"})}
+function viewSakit(){
+  var c=curC(),ck=c.key,t=todayISO(),r=getRec(ck,t),d=doseDraft(),s=draft.sick||(draft.sick={cause:"",gej:null});
+  var h=chipsHTML(ck)+'<h2>Ayam sakit dan mati: '+esc(c.name)+'</h2><div class="card"><h3>1. Berapa ekor hari ini?</h3><div class="grid g2">'+field('data-sick="mati"',"Mati (ekor)",r.mati)+field('data-sick="sakit"',"Sakit (ekor)",r.sakit)+'</div><div id="sickOut">'+sickBoxHTML(c,t,true)+'</div><p class="note" style="margin-top:8px">Ayam mati langsung mengurangi jumlah hidup, pakan, stok, dan perkiraan belanja secara otomatis.</p></div>';
+  h+='<div class="card"><h3>2. Kenapa sakitnya?</h3><p class="note">Pilih yang paling mirip. Kalau ragu, pilih "Tidak tahu".</p>'+SEBAB.map(function(x){return'<button class="menuitem'+(s.cause===x.id?" on":"")+'" style="margin-bottom:8px" data-act="sebab" data-id="'+x.id+'"><b>'+esc(x.n)+'</b><span class="note">'+esc(x.d)+'</span></button>'}).join("")+'</div>';
+  if(s.cause==="penyakit")h+='<div class="card"><h3>3. Gejalanya apa?</h3>'+GEJALA.map(function(x,i){return'<button class="menuitem'+(s.gej===i?" on":"")+'" style="margin-bottom:8px" data-act="gej" data-i="'+i+'"><b>'+esc(x.n)+'</b></button>'}).join("")+'</div>';
+  var R=rekomData();
+  if(R)h+='<div class="card" id="rekom"><h3>Rekomendasi: '+esc(R.n)+'</h3><p class="note"><b>Kemungkinan:</b> '+esc(R.k)+'</p><b>Yang dilakukan sekarang</b><ol class="note ol">'+R.l.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ol><p class="note"><b>Vitamin dan obat:</b> '+esc(R.o)+' Vitamin dan elektrolit di air minum 3-5 hari boleh diberikan (dosis sesuai label, hitung di kalkulator di bawah).</p><b>Supaya tidak terulang</b><ul class="note ul">'+R.cegah.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ul><p class="note"><b>Hubungi dokter hewan bila:</b> '+esc(R.m)+' Atau bila kematian lebih dari 2% per minggu.</p><button class="btn primary" style="width:100%" data-act="saveSebab">Simpan ke catatan hari ini</button></div>';
+  else if(s.cause==="penyakit")h+='<div class="note">Pilih gejalanya di atas untuk melihat rekomendasi.</div>';
+  h+='<div class="card"><h3>Kalkulator dosis dari label</h3><p class="note">Isi dosis yang tertulis di kemasan atau resep dokter hewan. Aplikasi menghitung total untuk jumlah ayam, air minum, dan lama pemberian.</p><div class="grid g2">'+
+   selectH('data-ds="prod"',"Produk",[["","Lainnya (isi nama)"]].concat(PRODUK.map(function(p){return[p.id,p.n+" ("+p.jenis+")"]})),d.prod)+field('data-ds="nama"',"Nama produk",d.nama,{type:"text"})+
+   field('data-ds="dosis"',"Dosis di label (angka)",d.dosis)+selectH('data-ds="basis"',"Satuan dosis",BASIS,d.basis)+
+   selectH('data-ds="untuk"',"Dihitung untuk",[["sakit","Ayam sakit saja"],["sehat","Ayam sehat (sisa kelompok)"],["semua","Seluruh kelompok"]],d.untuk)+field('data-ds="hari"',"Lama (hari)",d.hari)+
+   field('data-ds="isi"',"Isi per kemasan (g)",d.isi)+(d.basis==="gl"||d.basis==="ml"?field('data-ds="air"',"Air minum per ekor (ml/hari), kosong = otomatis",d.air):'')+'</div><div id="doseOut" style="margin-top:10px">'+doseOut()+'</div></div>';
+  h+='<details class="sec"><summary class="plain">Panduan lengkap semua gejala</summary><div class="body">'+GEJALA.map(function(x){return'<h3 style="margin-top:12px">'+esc(x.n)+'</h3><p class="note"><b>Kemungkinan:</b> '+esc(x.k)+'</p><ul class="note ul">'+x.l.map(function(y){return'<li>'+esc(y)+'</li>'}).join("")+'</ul><p class="note"><b>Obat:</b> '+esc(x.o)+'</p><p class="note"><b>Hubungi dokter hewan bila:</b> '+esc(x.m)+'</p>'}).join("")+'</div></details>';
+  return h;
+}
+/* ================= KINERJA (FI, deplesi, FCR, hen-day, HPP) ================= */
+function eggG(cs){var best="",g=null;cs.forEach(function(c){for(var k in state.eggw){var p=k.split("|");if(p[0]===c.key&&p[1]>best&&num(state.eggw[k].g)>0){best=p[1];g=num(state.eggw[k].g)}}});return g}
+function kpi(cs){
+  var t=todayISO(),o={cons:0,hid:0,tg:0,eggs:0,hd:0,pakE:0,eggsE:0,n0:0,mati:0};
+  cs.forEach(function(c){o.n0+=c.n;o.mati+=matiTot(c.key);
+    for(var i=0;i<7;i++){var d=addDays(t,-i),r=getRec(c.key,d),cn=consumed(r),h=effHidup(c.key,d),tl=num(r.telur);
+      if(cn!==null&&hasValue(r.pagi)&&hasValue(r.sore)){o.cons+=cn;o.hid+=h;o.tg+=h*gPerBird(c,d)}
+      if(tl!==null){o.eggs+=tl;o.hd+=h;if(cn!==null&&hasValue(r.pagi)&&hasValue(r.sore)){o.eggsE+=tl;o.pakE+=cn}}}});
+  o.fi=o.hid>0?o.cons/o.hid:null;o.fiT=o.hid>0?o.tg/o.hid:null;o.depl=o.n0>0?o.mati/o.n0*100:null;o.hdp=o.hd>0?o.eggs/o.hd*100:null;
+  var g=eggG(cs);o.approx=!g;g=g||num(state.proj.berat)||60;o.g=g;o.fcr=o.eggsE>0?(o.pakE/1000)/(o.eggsE*g/1000):null;return o;
+}
+function fiStat(k){if(k.fi===null)return null;var r=k.fi/k.fiT;return r<.9?["Kurang makan","warn"]:r>1.1?["Boros","warn"]:["Sesuai","ok"]}
+function deplStat(v){return v===null?null:v<=3?["Sangat bagus","ok"]:v<=5?["Bagus","ok"]:["Tinggi","bad"]}
+function fcrStat(v){return v===null?null:v<=2.2?["Hemat","ok"]:v<=2.5?["Cukup","warn"]:["Boros","bad"]}
+function hdpStat(v){return v===null?null:v>=80?["Bagus","ok"]:v>=60?["Cukup","warn"]:["Rendah","bad"]}
+function pillS(st){return st?'<span class="pill '+(st[1]==="ok"?"":st[1])+'">'+st[0]+'</span>':'<span class="pill warn">Belum ada data</span>'}
+function tile(title,val,st,exp){return'<div class="ccard"><span class="note">'+title+'</span><span class="kv">'+val+'</span>'+pillS(st)+'<span class="note">'+exp+'</span></div>'}
+function kpiTiles(k){
+  return tile("Makan per ekor (FI)",k.fi===null?"-":fmt(k.fi,0)+" g",fiStat(k),k.fi===null?"Isi pakan pagi, sore, dan sisa di Catat.":"Target "+fmt(k.fiT,0)+" g/hari. Sisa banyak = takaran perlu dikurangi.")+
+    tile("Ayam mati (deplesi)",k.depl===null?"-":fmt(k.depl,1)+"%",deplStat(k.depl),k.depl===null?"":fmt(k.mati,0)+" dari "+fmt(k.n0,0)+" ekor. Bagus bila di bawah 5%.")+
+    tile("Pakan per telur (FCR)",k.fcr===null?"-":fmt(k.fcr,2),fcrStat(k.fcr),k.fcr===null?"Muncul setelah ayam bertelur dan pakan dicatat.":"Tiap 1 kg telur butuh "+fmt(k.fcr,1)+" kg pakan. Makin kecil makin hemat."+(k.approx?" (berat telur perkiraan "+k.g+" g)":""))+
+    tile("Produksi telur (hen-day)",k.hdp===null?"-":fmt(k.hdp,0)+"%",hdpStat(k.hdp),k.hdp===null?"Muncul setelah ayam bertelur.":"Dari 100 ayam, sekitar "+fmt(k.hdp,0)+" bertelur per hari.");
+}
+function hppCalc(k){
+  var fa=num(state.keu.fcr)>0,fcr=fa?num(state.keu.fcr):(k.fcr||2.1),sh=(num(state.keu.share)||70)/100,hp=mixStats(recipe("Layer 1")).h,g=k.g,pk=fcr*hp,hk=pk/sh;
+  return{fcr:fcr,src:fa?"asumsi Anda":k.fcr?"dari catatan 7 hari":"perkiraan umum",sh:sh,hp:hp,pk:pk,non:hk-pk,hk:hk,g:g,butir:hk*g/1000,jual:num(state.proj.harga)||0};
+}
+function hppHTML(){
+  var k=kpi(activeCohorts()),x=hppCalc(k),laba=x.jual-x.butir;
+  return'<table class="mix"><tr><td class="l">FCR ('+x.src+')</td><td>'+fmt(x.fcr,2)+'</td></tr><tr><td class="l">Harga pakan racikan layer</td><td>'+rp(x.hp)+'/kg</td></tr>'+
+   '<tr><td class="l">1. Biaya pakan ('+fmt(x.sh*100,0)+'%)<br><span class="note">FCR x harga pakan</span></td><td>'+rp(x.pk)+'<br><span class="note">per kg telur</span></td></tr>'+
+   '<tr><td class="l">2. Biaya non-pakan ('+fmt(100-x.sh*100,0)+'%)<br><span class="note">ayam siap telur, obat, tenaga, listrik</span></td><td>'+rp(x.non)+'<br><span class="note">per kg telur</span></td></tr>'+
+   '<tr><td class="l"><b>3. HPP telur</b></td><td><b>'+rp(x.hk)+'</b><br><span class="note">per kg telur</span></td></tr><tr><td class="l"><b>HPP per butir</b> (telur '+fmt(x.g,0)+' g)</td><td><b>'+rp(x.butir)+'</b></td></tr>'+
+   '<tr><td class="l">Harga jual per butir</td><td>'+rp(x.jual)+'</td></tr><tr><td class="l"><b>Untung / rugi per butir</b></td><td><b class="'+(laba>=0?"pos":"neg")+'">'+rp(laba)+'</b></td></tr></table>'+
+   '<div class="'+(laba>=0?"okbox":"warnbox")+'" style="margin:10px 0 0">'+(laba>=0?"Pada angka ini telur untung "+rp(laba)+" per butir.":"Pada angka ini rugi "+rp(-laba)+" per butir. Harga jual minimal agar balik modal "+rp(x.butir)+", atau turunkan FCR dengan mengurangi pakan sisa.")+'</div><p class="note">Rumus cepat: biaya pakan / '+fmt(x.sh*100,0)+'% = HPP per kg telur. Kolom FCR dan berat telur otomatis dari catatan, boleh diubah.</p>';
+}
+function refreshKin(){var el=$("kinOut");if(el)el.innerHTML=hppHTML()}
+function raporHome(){
+  var k=kpi(activeCohorts()),x=hppCalc(k);
+  return'<div class="card"><h3>Rapor kandang (7 hari)</h3><table class="mix"><tr><td class="l">Makan per ekor</td><td>'+(k.fi===null?"-":fmt(k.fi,0)+" g")+'</td><td>'+pillS(fiStat(k))+'</td></tr><tr><td class="l">Ayam mati</td><td>'+(k.depl===null?"-":fmt(k.depl,1)+"%")+'</td><td>'+pillS(deplStat(k.depl))+'</td></tr><tr><td class="l">HPP telur / butir</td><td>'+rp(x.butir)+'</td><td><span class="note">'+x.src+'</span></td></tr></table><button class="btn small" style="margin-top:8px" data-go="rekap">Lihat rapor lengkap</button></div>';
+}
+function caraPakai(){
+  return'<details class="sec"><summary class="plain">Cara pakai cepat (3 langkah)</summary><div class="body"><ol class="note ol"><li><b>Pagi dan sore:</b> setelah memberi pakan, ketuk tombol <b>Pagi</b> atau <b>Sore</b> di kartu kelompok. Jumlahnya otomatis sesuai target. Ketuk lagi untuk membatalkan.</li><li><b>Ayam mati:</b> ketuk <b>+1 mati</b>. Jumlah ayam dan pakan langsung menyesuaikan. <b>Ayam sakit:</b> ketuk <b>Sakit</b>, lalu jawab "Kenapa sakitnya?".</li><li><b>Sore hari:</b> timbang sisa pakan, lalu isi di menu <b>Catat</b> (Sisa pagi dan Sisa sore). Telur diisi di Catat juga.</li></ol><p class="note">Belanja pakan, obat, dan vaksin dicatat di Lainnya, Catatan keuangan.</p></div></details>';
+}
+function viewKinerja(){
+  var cs=activeCohorts(),k=kpi(cs),h='<h2>Rapor kandang (7 hari terakhir)</h2><div class="cgrid">'+kpiTiles(k)+'</div>';
+  h+='<div class="card"><h3>Per kelompok</h3><table class="mix"><tr><th class="l">Kelompok</th><th>Hidup</th><th>Makan/ekor</th><th>Mati</th></tr>'+cs.map(function(c){var q=kpi([c]);return'<tr><td class="l">'+esc(c.name)+'</td><td>'+fmt(curHidup(c),0)+'</td><td>'+(q.fi===null?"-":fmt(q.fi,0)+" g")+'</td><td>'+(q.depl===null?"-":fmt(q.depl,1)+"%")+'</td></tr>'}).join("")+'</table></div>';
+  h+='<div class="card"><h3>Hitung cepat HPP telur</h3><p class="note">HPP = biaya pokok produksi: modal untuk menghasilkan telur. Ubah angka, hasil langsung berubah.</p><div class="grid g2">'+field('data-keu="fcr"',"FCR (kosong = otomatis)",state.keu.fcr||"")+field('data-keu="share"',"Porsi biaya pakan (%)",state.keu.share||70)+field('data-proj="harga"',"Harga jual per butir (Rp)",state.proj.harga)+field('data-proj="berat"',"Berat telur (g)",state.proj.berat)+'</div><div id="kinOut" style="margin-top:10px">'+hppHTML()+'</div></div>';
+  var cy=cycleStats(),eggs=0;for(var dk in state.daily)eggs+=num(state.daily[dk].telur)||0;
+  h+='<div class="card"><h3>HPP nyata dari catatan keuangan</h3>'+(cy.tot&&eggs>0?'<p style="margin:6px 0"><b>'+rp(cy.tot/eggs)+'</b> per butir<br><span class="note">'+rp(cy.tot)+' total biaya dibagi '+fmt(eggs,0)+' telur. Bandingkan dengan HPP cepat di atas.</span></p>':'<p class="note">Muncul setelah ada pembelian di Catatan keuangan dan telur tercatat. Modal sampai sekarang: <b>'+rp(cy.tot)+'</b>.</p>')+'</div>';
+  h+='<details class="sec"><summary class="plain">Arti istilah</summary><div class="body"><ul class="note ul"><li><b>FI</b>: pakan yang dimakan tiap ayam per hari.</li><li><b>FCR</b>: kilo pakan untuk 1 kilo telur. Makin kecil makin hemat (bagus sekitar 2,0-2,2).</li><li><b>Deplesi</b>: persen ayam yang hilang (mati). Bagus di bawah 5%.</li><li><b>Hen-day</b>: persen ayam yang bertelur per hari. Bagus di atas 80%.</li><li><b>HPP</b>: modal per kilo atau per butir telur. Harga jual harus di atasnya.</li><li><b>IP</b> (indeks performa) khusus ayam pedaging, tidak dipakai untuk petelur.</li></ul></div></details>';
+  return h;
+}
 function viewAyam(){
   var c=curC(),ck=c.key,h=chipsHTML(ck)+'<h2>Seleksi ayam bernomor</h2><div class="card"><div class="grid g2"><div><label class="f" for="nb">ID ring / sayap</label><input id="nb" placeholder="mis. K-01"></div><div><label class="f" for="nk">Kelamin</label><select id="nk"><option>Betina</option><option>Jantan</option></select></div></div><button class="btn primary" style="width:100%;margin-top:10px" data-act="addBird">Tambah ayam ke '+esc(c.name)+'</button></div>';
   var list=state.birds.filter(function(b){return b.c===ck}),jt=list.filter(function(b){return b.sex==="Jantan"}).length,bt=list.filter(function(b){return b.sex==="Betina"}).length;
@@ -1024,7 +1424,7 @@ function viewKelompok(){
   var h='<h2>Kelompok ayam</h2><p class="note">Ubah jumlah atau umur kapan saja. Isi "Umur hari ini" bila hanya tahu perkiraan umur, tanggal menetas dihitung otomatis.</p>';
   state.cohorts.forEach(function(c,i){
     h+='<div class="card"><div class="grid g2">'+field('data-c="'+i+'" data-cf="name"',"Nama",c.name,{type:"text"})+field('data-c="'+i+'" data-cf="n"',"Jumlah awal (ekor)",c.n)+field('data-c="'+i+'" data-cf="birth"',"Tanggal menetas",c.birth,{type:"date"})+field('data-c="'+i+'" data-cf="age"',"Umur hari ini (hari)",ageDays(c,todayISO()))+
-      field('data-c="'+i+'" data-cf="tujuan"',"Tujuan",c.tujuan,{type:"text"})+selectH('data-c="'+i+'" data-cf="strain"',"Galur (tabel pakan)",[["isa","Isa Brown / lainnya"],["kuntara","Kuntara 4"],["elba","Elba"]],c.strain)+
+      selectH('data-c="'+i+'" data-cf="sistem"',"Sistem kandang",[["umbaran","Umbaran"],["baterai","Baterai"]],c.sistem||"umbaran")+field('data-c="'+i+'" data-cf="tujuan"',"Tujuan",c.tujuan,{type:"text"})+selectH('data-c="'+i+'" data-cf="strain"',"Galur (tabel pakan)",[["isa","Isa Brown / lainnya"],["kuntara","Kuntara 4"],["elba","Elba"]],c.strain)+
       selectH('data-c="'+i+'" data-cf="feedSrc"',"Sumber takaran pakan",[["isa","Tabel Isa Brown (PDF)"],["driya","Tabel Driya Karsa"],["faktor","Isa x faktor"]],c.feedSrc)+field('data-c="'+i+'" data-cf="factor"',"Faktor (bila Isa x faktor)",c.factor,{step:"0.01"})+
       field('data-c="'+i+'" data-cf="adj"',"Koreksi takaran (1 = tabel, 0,9 = kurangi 10%)",adjOf(c),{step:"0.01"})+field('data-c="'+i+'" data-cf="w12"',"Bobot acuan umur 12 mgg (g)",c.w12)+field('data-c="'+i+'" data-cf="hargaDoc"',"Harga DOC (Rp/ekor)",c.hargaDoc)+'</div>'+
       '<label class="tog" style="margin-top:10px"><input type="checkbox" data-c="'+i+'" data-cf="aktif" '+(c.aktif===false?"":"checked")+'><span>Kelompok aktif</span></label></div>'});
@@ -1051,9 +1451,10 @@ function viewData(){
 /* ================= RENDER ================= */
 function render(keep){
   var ae=document.activeElement;if(keep===true&&ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&$("view").contains(ae))return;
+  var t0=todayISO();if(ui.todayStamp!==t0){if(!ui.todayStamp||ui.date===ui.todayStamp)ui.date=t0;ui.todayStamp=t0}
   var y=window.scrollY||0;renderTabs();var v=$("view"),t=ui.tab;
   v.innerHTML=t==="home"?viewHome():t==="catat"?viewCatat():t==="bobot"?viewBobot():t==="sehat"?viewSehat():t==="rekap"?viewRekap():viewMore();
-  if(t==="catat")refreshDerived();if(t==="bobot")refreshW();if(t==="sehat")refreshH();
+  if(t==="catat")refreshDerived();if(t==="bobot")refreshW();if(t==="sehat")refreshH();if(t==="more"&&ui.moreSub==="uang")refreshBuy();
   window.scrollTo(0,(keep===true||keep==="force")?y:0);setStatus();
 }
 function go(spec){ // "tab:ck|sub"
@@ -1086,7 +1487,25 @@ function initEvents(){
     var bp=e.target.closest("[data-beri]");if(bp){var k=bp.getAttribute("data-beri"),r=getRec(ui.cohort,ui.date),arr=(r.beri||[]).slice(),ix=arr.indexOf(k);if(ix>=0)arr.splice(ix,1);else arr.push(k);setField(ui.cohort,ui.date,"beri",arr);bp.classList.toggle("on",ix<0);bp.setAttribute("aria-pressed",ix<0);return}
     var ac=e.target.closest("[data-act]");if(!ac)return;var act=ac.getAttribute("data-act"),i=+ac.getAttribute("data-i"),id=ac.getAttribute("data-id");
     var c=curC(),ck=c.key;
-    if(act==="applyAdj"){var av=num(ac.getAttribute("data-v"));if(av!==null){c.adj=av;c._t=Date.now();queueSave();render(true);toast("Takaran dikoreksi ke "+fmt(av,2))}}
+    if(act==="qFeed"){var qk=ac.getAttribute("data-ck"),qm=ac.getAttribute("data-m"),qc=cohortBy(qk),qt=todayISO(),qr=getRec(qk,qt);
+      if(hasValue(qr[qm])){setField(qk,qt,qm,"");toast("Dibatalkan")}else{var qg=targetG(qc,qt),pf2=pgFrac(qc,qt);setField(qk,qt,qm,Math.round(qm==="pagi"?qg*pf2:qg*(1-pf2)));toast("Pakan "+qm+" tercatat sesuai target")}
+      render(true)}
+    else if(act==="qMati"){var mk=ac.getAttribute("data-ck"),mc=cohortBy(mk);if(!confirm("Catat 1 ekor mati di "+mc.name+"?"))return;var mr=getRec(mk,todayISO());setField(mk,todayISO(),"mati",(num(mr.mati)||0)+1);toast("Ayam hidup jadi "+fmt(effHidup(mk,todayISO()),0)+". Pakan otomatis turun.");render(true)}
+    else if(act==="qSakit"){var sk2=ac.getAttribute("data-ck"),sr=getRec(sk2,todayISO());if(!(num(sr.sakit)>0))setField(sk2,todayISO(),"sakit",1);ui.cohort=sk2;ui.tab="more";ui.moreSub="sakit";draft.sick=null;render()}
+    else if(act==="sebab"){var sd=draft.sick||(draft.sick={cause:"",gej:null});sd.cause=id;sd.gej=null;render(true);scrollRekom()}
+    else if(act==="gej"){var sd2=draft.sick||(draft.sick={cause:"penyakit",gej:null});sd2.gej=i;render(true);scrollRekom()}
+    else if(act==="saveSebab"){var RR=rekomData();if(!RR){toast("Pilih penyebab dulu");return}var td0=todayISO(),sv=getRec(ck,td0);setField(ck,td0,"sebabTxt",RR.n);state.health.push({id:uid(),_t:Date.now(),date:td0,c:ck,cname:c.name,jenis:"Lainnya",produk:"-",batch:"",dosis:"",cara:"",henti:0,catatan:"Sakit "+(num(sv.sakit)||"?")+" ekor. Dugaan: "+RR.n});queueSave();toast("Tersimpan di catatan hari ini dan log kesehatan");render(true)}
+    else if(act==="saveBuy"){var b=buyDraft();if(!b.nama.trim()||!(buyTotal(b)>0)){toast("Isi nama/merek, harga, dan jumlah");return}
+      var rec={id:uid(),_t:Date.now(),date:b.date,kat:b.kat,nama:b.nama.trim(),c:b.c,harga:num(b.harga),qty:num(b.qty),sat:b.sat,berat:b.berat===""?null:num(b.berat),bsat:b.bsat,bahan:b.kat==="Pakan"?b.bahan:"",cat:b.cat},msg="Pembelian tersimpan";
+      state.buys.push(rec);
+      if(rec.bahan){var kgb=buyKg(rec),pkb=buyPerKg(rec);if(kgb>0){
+        if(b.stok){var snb=stockNow(),cur=snb&&stockSet(rec.bahan)?snb[rec.bahan]:0;state.stock[rec.bahan]=Math.round((Math.max(0,cur)+kgb)*10)/10;state.stock["d_"+rec.bahan]=todayISO();state.stock._t=Date.now();msg+=", stok +"+fmt(kgb,0)+" kg"}
+        if(b.upd){var gi=state.ing[rec.bahan];gi.h=Math.round(pkb);gi._t=Date.now();msg+=", harga bahan diperbarui"}}}
+      draft.buy=null;queueSave();toast(msg);render(true)}
+    else if(act==="delBuy"){if(confirm("Hapus catatan pembelian ini?")){delItem("buys",i);render(true)}}
+    else if(act==="perNav"){var pv=+ac.getAttribute("data-v");ui.perStart=pv===0?null:perShift(ui.perStart||perStartOf(todayISO()),pv);render(true)}
+    else if(act==="setBudget"){state.keu.budget=num(ac.getAttribute("data-v"))||0;state.keu.bPakan=num(ac.getAttribute("data-p"))||0;state.keu._t=Date.now();queueSave();render(true);toast("Anggaran diisi")}
+    else if(act==="applyAdj"){var av=num(ac.getAttribute("data-v"));if(av!==null){c.adj=av;c._t=Date.now();queueSave();render(true);toast("Takaran dikoreksi ke "+fmt(av,2))}}
     else if(act==="rcPreset"){var rc3=rcState(),ph3=rc3.phase;setRecipe(ph3,id==="hemat"?RACIK0[ph3]:id==="lama"?RACIK_OLD[ph3]:PRESET[id].p);rc3.msg="";render(true);toast("Racikan fase "+ph3+" diubah")}
     else if(act==="rcAuto"){var rc4=rcState(),res=autoRacik(rc4.phase,rc4.auto);
       if(res){setRecipe(rc4.phase,res.p);rc4.msg="Racikan termurah: "+MIX_KEYS.filter(function(k){return res.p[k]>0}).map(function(k){return state.ing[k].n+" "+res.p[k]+"%"}).join(", ")+". Harga "+rp(res.st.h)+"/kg."}
@@ -1101,6 +1520,12 @@ function initEvents(){
       if(!st){toast("Isi bobot dulu");return}
       state.weigh.push({id:uid(),_t:Date.now(),c:ck,date:dw2.date,age:a2,avg:st.avg,uni:st.uni,cv:st.cv,min:st.min,max:st.max,n:st.n,ref:ref,diff:st.diff,v:dw2.v.map(num).filter(function(x){return x})});
       draft.w[ck]={date:todayISO(),v:[]};queueSave();toast("Hasil timbang disimpan");render()}
+    else if(act==="tangani"){ui.cohort=ac.getAttribute("data-ck");draft.sick={cause:"penyakit",gej:i};ui.tab="more";ui.moreSub="sakit";render()}
+    else if(act==="sopDone"){state.tasks[id]={v:!(state.tasks[id]||{}).v,_t:Date.now()};queueSave();render(true)}
+    else if(act==="catatListrik"){var bl=num(ac.getAttribute("data-v"))||0,td=todayISO();if(!bl){toast("Belum ada jam lampu tambahan");return}if(state.buys.some(function(b){return b.nama==="Listrik lampu"&&b.date.slice(0,7)===td.slice(0,7)})){toast("Bulan ini sudah dicatat");return}state.buys.push({id:uid(),_t:Date.now(),date:td,kat:"Listrik / tenaga",nama:"Listrik lampu",c:"ALL",harga:bl,qty:1,sat:"pcs",berat:null,bsat:"pcs",bahan:"",cat:"perkiraan"});queueSave();toast("Tercatat di Keuangan")}
+    else if(act==="stunt"){var k=Math.round(num($("stN").value)||0),h0=effHidup(ck,todayISO());if(k<1||k>=h0){toast("Isi jumlah 1 sampai "+(h0-1));return}if(confirm("Pindahkan "+k+" ekor ke kelompok kerdil?")){pisahKerdil(c,k);toast("Kelompok kerdil dibuat");render()}}
+    else if(act==="unstunt"){var kg=Math.round(num($("stK").value)||0)||effHidup(ck,todayISO());if(kg<1||kg>effHidup(ck,todayISO())){toast("Jumlah tidak sesuai");return}if(confirm("Gabungkan "+kg+" ekor ke kelompok asal?")){gabungKerdil(c,kg);toast("Sudah digabung");render()}}
+    else if(act==="afkir"){var ka=Math.round(num($("stK").value)||0)||effHidup(ck,todayISO()),wu=withdrawalUntil(ck);if(ka<1||ka>effHidup(ck,todayISO())){toast("Jumlah tidak sesuai");return}if(wu&&wu>=todayISO()){alert("Masih masa henti obat sampai "+dmy(wu)+". Jangan dijual atau dikonsumsi dulu.");return}if(confirm("Catat "+ka+" ekor dijual / dipotong?")){afkirKerdil(c,ka);toast("Tercatat, pakan otomatis turun");render()}}
     else if(act==="delW"){if(confirm("Hapus catatan timbang ini?")){delItem("weigh",i);render()}}
     else if(act==="saveH"){var d=draft.h;state.health.push({id:uid(),_t:Date.now(),date:d.date,c:d.c,cname:d.c==="ALL"?"Semua":cohortBy(d.c).name,jenis:d.jenis,produk:d.produk,batch:d.batch,dosis:d.dosis,cara:d.cara,henti:num(d.henti)||0,catatan:d.catatan});draft.h=null;queueSave();toast("Tersimpan di log");render()}
     else if(act==="delH"){if(confirm("Hapus catatan ini?")){delItem("health",i);render()}}
@@ -1136,12 +1561,20 @@ function initEvents(){
     if(t.hasAttribute("data-task")){var k=ui.dateToday||todayISO()+"|"+t.getAttribute("data-task");state.tasks[todayISO()+"|"+t.getAttribute("data-task")]={v:t.checked,_t:Date.now()};queueSave();if(e.type==="change")render(true);return}
     if(t.hasAttribute("data-eg")){var ek=t.getAttribute("data-eg");state.eggw[ek]={g:t.value,_t:Date.now()};queueSave();if(e.type==="change")render(true);return}
     if(t.hasAttribute("data-w")){var ck=ui.cohort,dw=draft.w[ck]||(draft.w[ck]={date:todayISO(),v:[]}),wf=t.getAttribute("data-w");if(wf==="date"){dw.date=t.value||todayISO();render()}else{dw.v[+wf.slice(1)]=t.value;refreshW()}return}
-    if(t.hasAttribute("data-h")){var d=draft.h||(draft.h={date:todayISO(),c:"ALL",jenis:"Vitamin",produk:"",batch:"",dosis:"",cara:"",henti:"0",catatan:""});d[t.getAttribute("data-h")]=t.value;refreshH();return}
+    if(t.hasAttribute("data-h")){var d=draft.h||(draft.h={date:todayISO(),c:"ALL",jenis:"Vitamin",produk:"",batch:"",dosis:"",cara:"",henti:"0",catatan:""});d[t.getAttribute("data-h")]=t.value;if(t.getAttribute("data-h")==="jenis"){d.pid="";d.produk="";d.cara="";d.henti="0";render("force");return}refreshH();return}
     if(t.hasAttribute("data-ht")){var hd=draft.hatch;if(hd){hd[t.getAttribute("data-ht")]=t.value;if(t.getAttribute("data-ht")==="date"&&e.type==="change")render(true)}return}
     if(t.hasAttribute("data-cost")){var m=ui.month,cs=state.cost[m]||(state.cost[m]={});cs[t.getAttribute("data-cost")]=t.value;cs._t=Date.now();queueSave();if(e.type==="change")render(true);return}
-    if(t.hasAttribute("data-proj")){state.proj[t.getAttribute("data-proj")]=num(t.value)||0;state.proj._t=Date.now();queueSave();if(e.type==="change")render(true);return}
+    if(t.hasAttribute("data-proj")){if(ui.tab==="rekap"&&ui.rekapSub==="kin"){state.proj[t.getAttribute("data-proj")]=num(t.value)||0;state.proj._t=Date.now();queueSave();refreshKin();return}state.proj[t.getAttribute("data-proj")]=num(t.value)||0;state.proj._t=Date.now();queueSave();if(e.type==="change")render(true);return}
     if(t.hasAttribute("data-st")){stField(t.getAttribute("data-st"),t.value);if(e.type==="change")render(true);return}
     if(t.hasAttribute("data-ing")){var g=state.ing[t.getAttribute("data-ing")];g.h=num(t.value)||0;g._t=Date.now();queueSave();if(e.type==="change")render(true);return}
+    if(t.hasAttribute("data-nut")){var nk=t.getAttribute("data-nut").split("|"),nv=num(t.value);if(nv!==null){state.ing[nk[0]][nk[1]]=nv;state.ing[nk[0]]._t=Date.now();queueSave()}return}
+    if(t.hasAttribute("data-by")){var bb=buyDraft(),bf=t.getAttribute("data-by");bb[bf]=t.type==="checkbox"?t.checked:t.value;
+      if(bf==="kat"){if(t.value==="Pakan"){bb.sat="sak";bb.berat="50";bb.bsat="kg"}else if(t.value==="Obat"||t.value==="Vaksin"||t.value==="Vitamin"){bb.sat="kemasan";bb.berat="";bb.bsat="g"}else{bb.sat="pcs";bb.berat="";bb.bsat="pcs"}render("force")}else refreshBuy();return}
+    if(t.hasAttribute("data-keu")){state.keu[t.getAttribute("data-keu")]=num(t.value)||0;state.keu._t=Date.now();queueSave();if(ui.tab==="rekap"){refreshKin();return}if(e.type==="change")render("force");return}
+    if(t.hasAttribute("data-ds")){var dd=doseDraft(),df=t.getAttribute("data-ds");dd[df]=t.value;
+      if(df==="prod"){var pp2=PRODUK.filter(function(x){return x.id===t.value})[0];if(pp2){dd.nama=pp2.n;dd.isi=String(pp2.isi||"")}}
+      if(df==="prod"||df==="basis"||df==="untuk")render("force");else{var dox=$("doseOut");if(dox)dox.innerHTML=doseOut()}return}
+    if(t.hasAttribute("data-sick")){setField(ui.cohort,todayISO(),t.getAttribute("data-sick"),t.value);var so=$("sickOut");if(so)so.innerHTML=sickBoxHTML(curC(),todayISO(),true);var dou=$("doseOut");if(dou)dou.innerHTML=doseOut();return}
     if(t.hasAttribute("data-hp")){useProd(t.value);return}
     if(t.hasAttribute("data-rc")){var rc=rcState();rc.phase=t.value;rc.auto=autoDefault(t.value);rc.msg="";render("force");return}
     if(t.hasAttribute("data-rcp")){var rc2=rcState(),pp=curPct(rc2.phase);pp[t.getAttribute("data-rcp")]=num(t.value)||0;setRecipe(rc2.phase,pp);refreshRc();return}
@@ -1169,7 +1602,7 @@ function initEvents(){
   });
   window.addEventListener("beforeunload",function(e){if(sync.dirty||(!cfg.url&&(Object.keys(state.daily).length||state.weigh.length||state.health.length))){e.preventDefault();e.returnValue=""}});
   window.addEventListener("online",function(){if(cfg.url&&sync.err)syncNow()});
-  document.addEventListener("visibilitychange",function(){if(document.hidden&&cfg.url&&sync.dirty){clearTimeout(sync.timer);syncNow()}});
+  document.addEventListener("visibilitychange",function(){if(document.hidden){if(cfg.url&&sync.dirty){clearTimeout(sync.timer);syncNow()}}else render(true)});
 }
 function init(){
   if(typeof location!=="undefined"&&location.hash&&location.hash.indexOf("gs=")>=0){var m=/gs=([^&]+)(?:&k=(.*))?/.exec(location.hash);if(m){cfg.url=decodeURIComponent(m[1]);cfg.key=m[2]?decodeURIComponent(m[2]):cfg.key}}
